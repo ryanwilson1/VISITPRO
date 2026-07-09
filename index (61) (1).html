@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b5bd6" id="meta-theme">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VISIT AI">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light dark">
+<title>VISIT AI</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ============================ CSS ============================ -->
+<style>
+:root{
+  --accent:#5b52e0; --accent-2:#8b5cf6; --accent-3:#22bfdb; --accent-soft:rgba(91,82,224,.12);
+  --frio:#3b82f6; --morno:#f59e0b; --quente:#ef4444; --ok:#10b981;
+  --bg:#f4f5fb; --bg-elev:#ffffff; --panel:rgba(255,255,255,.72);
+  --text:#1a1a22; --text-2:#6a6a78; --text-3:#9a9aa8;
+  --line:rgba(20,20,35,.09); --line-2:rgba(20,20,35,.05);
+  --shadow:0 1px 2px rgba(30,20,80,.05),0 10px 28px rgba(60,40,140,.08);
+  --shadow-lg:0 16px 52px rgba(50,30,140,.18);
+  --radius:16px; --radius-sm:11px; --sidebar:248px; --blur:saturate(180%) blur(20px);
+  --sans:"Manrope",-apple-system,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,system-ui,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Fraunces","Iowan Old Style",Georgia,serif;
+}
+html[data-theme="dark"]{
+  --bg:#0c0c11; --bg-elev:#16161d; --panel:rgba(28,28,38,.66);
+  --text:#f2f2f6; --text-2:#a3a3b2; --text-3:#6d6d7d;
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.05);
+  --accent-soft:rgba(139,124,246,.18);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.5);
+  --shadow-lg:0 16px 56px rgba(0,0,0,.65);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overscroll-behavior:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);
+  -webkit-font-smoothing:antialiased;overflow:hidden;letter-spacing:-.01em;
+  font-size:14px;line-height:1.5;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  position:fixed;width:100%;overscroll-behavior-y:none}
+
+/* ---------- Fundo 3D (blobs em profundidade) ---------- */
+#bg3d{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#bg3d .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;will-change:transform}
+#bg3d .b1{width:520px;height:520px;top:-140px;left:-100px;
+  background:radial-gradient(circle at 30% 30%,var(--accent),transparent 70%);
+  animation:blobFloat1 26s ease-in-out infinite}
+#bg3d .b2{width:460px;height:460px;top:10%;right:-140px;
+  background:radial-gradient(circle at 60% 40%,var(--accent-3),transparent 70%);
+  animation:blobFloat2 32s ease-in-out infinite}
+#bg3d .b3{width:400px;height:400px;bottom:-120px;left:18%;
+  background:radial-gradient(circle at 50% 50%,var(--accent-2),transparent 70%);
+  animation:blobFloat3 24s ease-in-out infinite}
+#bg3d .b4{width:340px;height:340px;bottom:6%;right:8%;
+  background:radial-gradient(circle at 40% 60%,var(--morno),transparent 72%);
+  opacity:.28;animation:blobFloat1 30s ease-in-out infinite reverse}
+html[data-theme="dark"] #bg3d .blob{opacity:.32}
+html[data-theme="dark"] #bg3d .b4{opacity:.16}
+@keyframes blobFloat1{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}50%{transform:translate3d(40px,50px,0) scale(1.12) rotate(8deg)}}
+@keyframes blobFloat2{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}50%{transform:translate3d(-50px,40px,0) scale(1.08) rotate(-10deg)}}
+@keyframes blobFloat3{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}50%{transform:translate3d(30px,-40px,0) scale(1.15) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){#bg3d .blob{animation:none!important}}
+@media(max-width:860px){#bg3d .blob{filter:blur(42px);opacity:.4}}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--text)}
+#view{-webkit-overflow-scrolling:touch}
+::selection{background:var(--accent-soft)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--text-3)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Layout shell ---------- */
+#shell{display:flex;height:100vh;height:100dvh;position:relative;z-index:1}
+#sidebar{width:var(--sidebar);flex:0 0 var(--sidebar);background:var(--panel);
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border-right:1px solid var(--line);display:flex;flex-direction:column;
+  transition:width .28s cubic-bezier(.4,0,.2,1),flex-basis .28s cubic-bezier(.4,0,.2,1);
+  overflow:hidden;position:relative;z-index:30}
+body.collapsed #sidebar{width:76px;flex-basis:76px}
+.brand{display:flex;align-items:center;gap:11px;padding:20px 20px 16px}
+.brand .logo{width:34px;height:34px;border-radius:10px;flex:0 0 34px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2) 62%,var(--accent-3));
+  display:grid;place-items:center;color:#fff;box-shadow:0 4px 14px var(--accent-soft)}
+.brand .name{font-family:var(--serif);font-weight:600;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.brand .name small{display:block;font-family:var(--sans);font-weight:600;font-size:10px;color:var(--text-3);letter-spacing:.1em}
+body.collapsed .brand .name{opacity:0;pointer-events:none}
+.nav{flex:1;overflow-y:auto;padding:6px 12px}
+.nav-label{font-size:10.5px;font-weight:600;color:var(--text-3);letter-spacing:.08em;
+  text-transform:uppercase;padding:14px 10px 6px;white-space:nowrap}
+body.collapsed .nav-label{opacity:0;height:8px;padding:0}
+.nav-item{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;
+  color:var(--text-2);font-weight:500;white-space:nowrap;transition:background .15s,color .15s;
+  margin-bottom:1px;width:100%;text-align:left}
+.nav-item svg{width:19px;height:19px;flex:0 0 19px;stroke-width:1.9}
+.nav-item:hover{background:var(--line-2);color:var(--text)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+html[data-theme="dark"] .nav-item.active{color:#c4b5fd}
+.nav-item .txt{transition:opacity .2s}
+body.collapsed .nav-item .txt{opacity:0}
+.sb-foot{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.avatar{width:34px;height:34px;border-radius:50%;flex:0 0 34px;background:linear-gradient(135deg,#f59e0b,#ef4444);
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+.sb-foot .who{overflow:hidden;white-space:nowrap}
+.sb-foot .who b{font-size:13px;display:block}
+.sb-foot .who span{font-size:11px;color:var(--text-3)}
+body.collapsed .sb-foot .who{opacity:0;width:0}
+
+#main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
+.topbar{height:60px;flex:0 0 60px;display:flex;align-items:center;gap:12px;padding:0 22px;
+  border-bottom:1px solid var(--line);background:var(--panel);
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);position:relative;z-index:20}
+.icon-btn{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--text-2);
+  transition:background .15s,color .15s}
+.icon-btn:hover{background:var(--line-2);color:var(--text)}
+.icon-btn.danger:hover{background:rgba(239,68,68,.14);color:var(--quente)}
+.icon-btn svg{width:20px;height:20px;stroke-width:1.9}
+.searchbar{flex:1;max-width:520px;display:flex;align-items:center;gap:9px;height:38px;padding:0 14px;
+  background:var(--bg);border:1px solid var(--line);border-radius:11px;color:var(--text-3);
+  transition:border-color .15s,box-shadow .15s}
+.searchbar:hover{border-color:var(--text-3)}
+.searchbar svg{width:17px;height:17px}
+.searchbar .kbd{margin-left:auto;font-size:11px;padding:2px 7px;border:1px solid var(--line);border-radius:6px;color:var(--text-3)}
+.topbar .spacer{flex:1}
+#view{flex:1;overflow-y:auto;overflow-x:hidden}
+.page{padding:26px 30px 60px;max-width:1240px;margin:0 auto;animation:pageIn .34s cubic-bezier(.2,.7,.3,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.page-head h1{font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:-.01em}
+.page-head p{color:var(--text-2);margin-top:3px;font-size:13.5px}
+
+/* ---------- Buttons / chips ---------- */
+.btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:11px;
+  font-weight:600;font-size:13.5px;background:var(--bg-elev);border:1px solid var(--line);color:var(--text);
+  transition:transform .1s,box-shadow .15s,background .15s}
+.btn svg{width:17px;height:17px;stroke-width:2}
+.btn:hover{box-shadow:var(--shadow)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2) 62%,var(--accent-3));color:#fff;border:none;
+  box-shadow:0 4px 16px var(--accent-soft)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent}
+.btn.sm{height:32px;padding:0 11px;font-size:12.5px;border-radius:9px}
+.btn.danger{color:var(--quente)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:20px;
+  font-size:12.5px;font-weight:600;background:var(--line-2);color:var(--text-2);white-space:nowrap}
+.chip.sel{background:var(--accent);color:#fff}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:6px;font-size:11.5px;
+  font-weight:600;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+html[data-theme="dark"] .tag{color:#c4b5fd}
+.temp{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;border-radius:20px;
+  font-size:12px;font-weight:700}
+.temp .dot{width:8px;height:8px;border-radius:50%}
+.temp.frio{background:rgba(59,130,246,.14);color:var(--frio)} .temp.frio .dot{background:var(--frio)}
+.temp.morno{background:rgba(245,158,11,.16);color:var(--morno)} .temp.morno .dot{background:var(--morno)}
+.temp.quente{background:rgba(239,68,68,.14);color:var(--quente)} .temp.quente .dot{background:var(--quente)}
+
+/* ---------- Cards / grid ---------- */
+.grid{display:grid;gap:16px}
+.card{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);transition:transform .16s,box-shadow .16s,border-color .16s}
+.card.pad{padding:18px}
+.card.click{cursor:pointer}
+.card.click:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:transparent}
+.kpi{display:flex;flex-direction:column;gap:8px}
+.kpi .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+html[data-theme="dark"] .kpi .ic{color:#c4b5fd}
+.kpi .num{font-size:30px;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kpi .lbl{color:var(--text-2);font-size:13px;font-weight:500}
+.sec-title{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3);
+  margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.list-row{display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:1px solid var(--line-2)}
+.list-row:last-child{border-bottom:none}
+.list-row .rt{flex:1;min-width:0}
+.list-row .rt b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-row .rt span{color:var(--text-2);font-size:12.5px}
+.muted{color:var(--text-2)} .small{font-size:12.5px}
+.empty{text-align:center;padding:46px 20px;color:var(--text-3)}
+.empty svg{width:40px;height:40px;margin-bottom:12px;opacity:.5}
+.empty b{display:block;color:var(--text-2);font-size:15px;margin-bottom:4px}
+
+/* next best action */
+.nba{background:linear-gradient(135deg,var(--accent),var(--accent-2) 62%,var(--accent-3));color:#fff;border:none;
+  padding:22px;border-radius:var(--radius);box-shadow:0 10px 30px var(--accent-soft);position:relative;overflow:hidden}
+.nba::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;
+  background:rgba(255,255,255,.10)}
+.nba .lab{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.nba h2{font-family:var(--serif);font-size:22px;font-weight:600;margin:8px 0 4px;letter-spacing:-.01em}
+.nba p{opacity:.9;font-size:13.5px}
+.nba .acts{margin-top:16px;display:flex;gap:9px;flex-wrap:wrap}
+.nba .acts .btn{background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(6px)}
+.nba .acts .btn.solid{background:#fff;color:var(--accent)}
+
+/* ---------- Tables ---------- */
+table.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:11.5px;font-weight:600;color:var(--text-3);text-transform:uppercase;
+  letter-spacing:.04em;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px;border-bottom:1px solid var(--line-2);font-size:13.5px}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr.click{cursor:pointer;transition:background .12s}
+.tbl tr.click:hover td{background:var(--line-2)}
+
+/* ---------- Forms ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inp{width:100%;height:40px;padding:0 13px;border-radius:11px;background:var(--bg);
+  border:1px solid var(--line);transition:border-color .15s,box-shadow .15s}
+textarea.inp{height:auto;padding:11px 13px;resize:vertical;min-height:80px;line-height:1.55}
+.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:560px){.row2,.row3{grid-template-columns:1fr}}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
+.seg button{padding:7px 13px;border-radius:8px;font-weight:600;font-size:12.5px;color:var(--text-2);transition:.15s}
+.seg button.on{background:var(--bg-elev);color:var(--text);box-shadow:var(--shadow)}
+
+/* ---------- Journey stepper ---------- */
+.journey{display:flex;gap:0;overflow-x:auto;padding:8px 2px 14px}
+.jstep{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:96px;position:relative;cursor:pointer}
+.jstep .cir{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:var(--bg);border:2px solid var(--line);color:var(--text-3);font-weight:700;font-size:13px;
+  transition:.2s;z-index:2}
+.jstep .lbl{font-size:11.5px;color:var(--text-3);font-weight:600;text-align:center}
+.jstep::before{content:"";position:absolute;top:16px;left:-50%;width:100%;height:2px;background:var(--line);z-index:1}
+.jstep:first-child::before{display:none}
+.jstep.done .cir{background:var(--ok);border-color:var(--ok);color:#fff}
+.jstep.done::before{background:var(--ok)}
+.jstep.current .cir{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.12);
+  box-shadow:0 0 0 5px var(--accent-soft)}
+.jstep.current .lbl{color:var(--accent);font-weight:700}
+.jstep.done .lbl{color:var(--text)}
+
+/* timeline */
+.tl{position:relative;padding-left:26px}
+.tl::before{content:"";position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.tl-item{position:relative;padding:0 0 18px}
+.tl-item::before{content:"";position:absolute;left:-24px;top:3px;width:12px;height:12px;border-radius:50%;
+  background:var(--bg-elev);border:2px solid var(--accent)}
+.tl-item b{font-weight:600;font-size:13.5px}
+.tl-item .t{font-size:11.5px;color:var(--text-3)}
+
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabs button{padding:11px 15px;font-weight:600;color:var(--text-2);border-bottom:2px solid transparent;
+  margin-bottom:-1px;transition:.15s}
+.tabs button.on{color:var(--accent);border-color:var(--accent)}
+
+/* ---------- Modal / dialog ---------- */
+#scrim{position:fixed;inset:0;background:rgba(10,10,20,.42);backdrop-filter:blur(6px);z-index:100;
+  display:none;align-items:center;justify-content:center;padding:20px;animation:fade .2s}
+#scrim.on{display:flex}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--bg-elev);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);
+  width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;animation:pop .26s cubic-bezier(.2,.8,.3,1)}
+.modal.wide{max-width:820px}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+.modal-h{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.modal-h h3{font-family:var(--serif);font-size:18px;font-weight:600;flex:1;letter-spacing:-.01em}
+.modal-b{padding:20px;overflow-y:auto}
+.modal-f{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+
+/* ---------- Toast ---------- */
+#toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;display:flex;
+  flex-direction:column;gap:10px;align-items:center;pointer-events:none}
+.toast{background:var(--bg-elev);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow-lg);
+  padding:12px 16px;display:flex;align-items:center;gap:11px;font-weight:500;min-width:230px;
+  pointer-events:auto;animation:toastIn .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+.toast .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:0 0 22px}
+.toast.ok .ic{background:rgba(16,185,129,.16);color:var(--ok)}
+.toast.info .ic{background:var(--accent-soft);color:var(--accent)}
+.toast.warn .ic{background:rgba(245,158,11,.16);color:var(--morno)}
+.toast-action{margin-left:4px;font-weight:700;font-size:12.5px;color:var(--accent);padding:4px 9px;
+  border-radius:8px;white-space:nowrap;transition:background .15s}
+.toast-action:hover{background:var(--accent-soft)}
+html[data-theme="dark"] .toast-action{color:#c4b5fd}
+
+/* ---------- Luna ---------- */
+#luna-fab{position:fixed;right:24px;bottom:24px;z-index:60;width:56px;height:56px;border-radius:18px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2) 62%,var(--accent-3));color:#fff;display:grid;place-items:center;
+  box-shadow:0 10px 30px var(--accent-soft),var(--shadow-lg);transition:transform .18s}
+#luna-fab:hover{transform:translateY(-3px) scale(1.04)}
+#luna-fab:active{transform:scale(.95)}
+#luna-fab svg{width:26px;height:26px}
+#luna{position:fixed;inset:0;z-index:110;display:none;align-items:flex-start;justify-content:center;
+  padding-top:12vh;background:rgba(10,10,20,.4);backdrop-filter:blur(8px);animation:fade .2s}
+#luna.on{display:flex}
+.luna-box{width:100%;max-width:600px;background:var(--panel);-webkit-backdrop-filter:var(--blur);
+  backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);
+  overflow:hidden;animation:pop .26s cubic-bezier(.2,.8,.3,1);display:flex;flex-direction:column;max-height:72vh}
+.luna-top{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.luna-orb{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2) 62%,var(--accent-3));
+  display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 30px;
+  box-shadow:0 0 0 4px var(--accent-soft);animation:pulse 3s ease-in-out infinite}
+.luna-orb svg{width:17px;height:17px}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px var(--accent-soft)}50%{box-shadow:0 0 0 9px transparent}}
+.luna-top input{flex:1;background:none;border:none;outline:none;font-size:16px;font-weight:500}
+.luna-body{overflow-y:auto;padding:10px}
+.luna-msg{padding:11px 14px;border-radius:13px;margin:6px 4px;max-width:88%;font-size:13.5px;line-height:1.55;animation:pageIn .25s}
+.luna-msg.me{background:var(--accent);color:#fff;margin-left:auto;border-bottom-right-radius:5px}
+.luna-msg.her{background:var(--bg-elev);border:1px solid var(--line);border-bottom-left-radius:5px}
+.luna-msg .facts{margin-top:9px;display:flex;flex-direction:column;gap:6px}
+.luna-msg .fact{display:flex;align-items:center;gap:9px;padding:8px 10px;background:var(--line-2);border-radius:9px;cursor:pointer;transition:.12s}
+.luna-msg .fact:hover{background:var(--accent-soft)}
+.luna-msg .qa{margin-top:10px;display:flex;gap:7px;flex-wrap:wrap}
+.luna-hint{padding:8px 16px 14px;display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line-2)}
+.luna-hint .chip{cursor:pointer;background:var(--bg-elev);border:1px solid var(--line)}
+.luna-hint .chip:hover{border-color:var(--accent);color:var(--accent)}
+#luna-fab,#luna-top-btn,#botnav .luna,.welcome-orb,.luna-orb{perspective:240px}
+.bld3d-spin{transform-style:preserve-3d;animation:bld3dSpin 5.5s ease-in-out infinite}
+@keyframes bld3dSpin{
+  0%,100%{transform:rotateY(0deg) rotateX(0deg)}
+  25%{transform:rotateY(22deg) rotateX(4deg)}
+  50%{transform:rotateY(0deg) rotateX(-3deg)}
+  75%{transform:rotateY(-22deg) rotateX(4deg)}
+}
+.bld3d-float{transform-origin:12px 21px;animation:bld3dFloat 3.6s ease-in-out infinite}
+@keyframes bld3dFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-1px) rotate(.6deg)}}
+.bld3d-win{animation:bld3dGlow 2.4s ease-in-out infinite}
+.bld3d-win.w1{animation-delay:.1s}.bld3d-win.w2{animation-delay:.5s}.bld3d-win.w3{animation-delay:.9s}
+.bld3d-win.w4{animation-delay:.3s}.bld3d-win.w5{animation-delay:.7s}.bld3d-win.w6{animation-delay:1.1s}
+.bld3d-win.w7{animation-delay:.2s}.bld3d-win.w8{animation-delay:.8s}
+@keyframes bld3dGlow{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bld3d-float,.bld3d-win,.bld3d-spin{animation:none!important}}
+.luna-msg.typing{display:flex;align-items:center;gap:5px;padding:14px 16px}
+.luna-msg.typing span{width:6px;height:6px;border-radius:50%;background:var(--text-3);animation:lunaDot 1.1s infinite ease-in-out}
+.luna-msg.typing span:nth-child(2){animation-delay:.15s}
+.luna-msg.typing span:nth-child(3){animation-delay:.3s}
+@keyframes lunaDot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+/* photos */
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ph{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--line-2);position:relative}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .rm{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.5);
+  color:#fff;display:grid;place-items:center;opacity:0;transition:.15s}
+.ph:hover .rm{opacity:1}
+.dev-hero{height:180px;border-radius:var(--radius);background:linear-gradient(135deg,var(--accent),var(--accent-2) 62%,var(--accent-3));
+  position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:18px;color:#fff}
+.dev-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dev-hero .ov{position:relative;z-index:2;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.dev-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,rgba(0,0,0,.5));z-index:1}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{text-align:center;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;padding:4px}
+.cal .cell{min-height:74px;border:1px solid var(--line-2);border-radius:10px;padding:6px;cursor:pointer;transition:.12s;background:var(--bg-elev)}
+.cal .cell:hover{border-color:var(--accent)}
+.cal .cell.out{opacity:.4}
+.cal .cell.today{border-color:var(--accent);background:var(--accent-soft)}
+.cal .cell .d{font-size:12px;font-weight:700;color:var(--text-2)}
+.cal .ev{font-size:10.5px;padding:2px 5px;border-radius:5px;margin-top:3px;background:var(--accent-soft);
+  color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme="dark"] .cal .ev{color:#c4b5fd}
+
+/* pipeline / funil */
+.pipe{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
+.pipe-col{flex:0 0 240px;width:240px;background:var(--bg-elev);border:1px solid var(--line);
+  border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
+.pipe-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pipe-head b{font-size:13.5px;font-weight:700}
+.pipe-sub{font-size:11.5px;color:var(--text-3);font-weight:600;margin:2px 0 10px;font-variant-numeric:tabular-nums}
+.pipe-cards{display:flex;flex-direction:column;gap:8px;min-height:40px}
+.pipe-card{padding:10px 11px;cursor:pointer;box-shadow:none;background:var(--bg);border:1px solid var(--line-2);
+  border-radius:12px;transition:transform .12s,box-shadow .12s,border-color .12s}
+.pipe-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:transparent}
+.pipe-move{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--line-2)}
+.pipe-move .icon-btn{width:26px;height:26px}
+.pipe-move .icon-btn svg{width:15px;height:15px}
+.pipe-empty{text-align:center;color:var(--text-3);font-size:12px;padding:14px 0}
+
+/* responsive */
+#hamburger{display:none}
+#botnav{display:none}
+@media(max-width:860px){
+  #shell{height:100vh;height:100dvh}
+  #sidebar{position:fixed;top:0;bottom:0;left:0;box-shadow:var(--shadow-lg);transform:translateX(-100%);
+    transition:transform .28s cubic-bezier(.4,0,.2,1);width:var(--sidebar);flex-basis:var(--sidebar);
+    padding-top:env(safe-area-inset-top)}
+  body.nav-open #sidebar{transform:none}
+  body.collapsed #sidebar{width:var(--sidebar);flex-basis:var(--sidebar)}
+  body.collapsed .brand .name,body.collapsed .nav-item .txt,body.collapsed .nav-label{opacity:1;height:auto}
+  #hamburger{display:grid}
+  .searchbar .kbd{display:none}
+  .topbar{padding-top:env(safe-area-inset-top);height:calc(60px + env(safe-area-inset-top));flex-basis:calc(60px + env(safe-area-inset-top))}
+  #nav-scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:29;display:none}
+  body.nav-open #nav-scrim{display:block}
+  .page{padding:18px 16px calc(86px + env(safe-area-inset-bottom))}
+  input,select,textarea,.inp{font-size:16px}  /* evita zoom automático no iOS */
+  #view{padding-bottom:0}
+  #luna-fab{display:none}
+  .modal{max-height:86dvh}
+  .row3{grid-template-columns:1fr 1fr}
+  .grid[style*="380px"],.grid[style*="320px"],.grid[style*="1.2fr"],.grid[style*="1fr 1fr"]{grid-template-columns:1fr!important}
+  /* barra de navegação inferior (iOS/Android) */
+  #botnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;
+    background:var(--panel);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+    border-top:1px solid var(--line);justify-content:space-around;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  #botnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;
+    color:var(--text-3);font-size:10px;font-weight:600;border-radius:12px;min-height:44px;transition:color .15s}
+  #botnav button svg{width:23px;height:23px;stroke-width:1.9}
+  #botnav button.active{color:var(--accent)}
+  #botnav button.luna svg{color:var(--accent-2)}
+}
+@media(max-width:560px){
+  .page-head{align-items:flex-start}
+  .page-head h1{font-size:22px}
+}
+
+/* ---------- Splash de boas-vindas ---------- */
+#welcome{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;
+  padding:24px;padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  background:radial-gradient(120% 120% at 20% 0%,var(--accent) 0%,var(--accent-2) 45%,#241d5e 100%);
+  overflow:hidden;animation:welcomeFade .4s ease}
+#welcome::before,#welcome::after{content:'';position:absolute;border-radius:50%;filter:blur(50px);pointer-events:none}
+#welcome::before{width:380px;height:380px;top:-100px;right:-80px;background:radial-gradient(circle,var(--accent-3),transparent 70%);
+  opacity:.55;animation:blobFloat2 20s ease-in-out infinite}
+#welcome::after{width:320px;height:320px;bottom:-90px;left:-70px;background:radial-gradient(circle,#fff,transparent 70%);
+  opacity:.16;animation:blobFloat3 26s ease-in-out infinite}
+#welcome.on{display:flex}
+@keyframes welcomeFade{from{opacity:0}to{opacity:1}}
+.welcome-card{max-width:420px;width:100%;text-align:center;color:#fff;position:relative;z-index:1;
+  animation:welcomeUp .5s cubic-bezier(.2,.7,.3,1)}
+@keyframes welcomeUp{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.welcome-orb{width:180px;height:112px;border-radius:22px;margin:0 auto 20px;display:grid;place-items:center;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 8px 30px rgba(0,0,0,.2);overflow:hidden;position:relative}
+.welcome-orb svg{width:100%;height:100%;display:block}
+/* --- cena animada do prédio (tela de boas-vindas) --- */
+.bscn-cloud{fill:#fff;opacity:.85}
+.bscn-cloud1{animation:bscnCloud1 16s linear infinite!important}
+.bscn-cloud2{animation:bscnCloud2 22s linear infinite!important;opacity:.65}
+.bscn-cloud3{animation:bscnCloud3 27s linear infinite!important;opacity:.5}
+@keyframes bscnCloud1{from{transform:translateX(-70px)}to{transform:translateX(260px)}}
+@keyframes bscnCloud2{from{transform:translateX(-90px)}to{transform:translateX(280px)}}
+@keyframes bscnCloud3{from{transform:translateX(-50px)}to{transform:translateX(250px)}}
+.bscn-win{animation:bscnGlow 2.6s ease-in-out infinite!important}
+@keyframes bscnGlow{0%,100%{opacity:.35}50%{opacity:1}}
+.bscn-car{animation:bscnCar 3.4s linear infinite!important}
+@keyframes bscnCar{from{transform:translateX(-40px)}to{transform:translateX(220px)}}
+.bscn-wheel{animation:bscnWheel .35s linear infinite!important;transform-origin:center}
+@keyframes bscnWheel{to{transform:rotate(360deg)}}
+.welcome-card h2{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:-.01em;margin-bottom:10px}
+.welcome-card p{font-size:14.5px;line-height:1.6;color:rgba(255,255,255,.86);margin-bottom:26px}
+.welcome-card .btn{background:#fff;color:var(--accent);height:46px;padding:0 26px;border-radius:13px;
+  font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.18);width:100%;justify-content:center}
+.welcome-card .btn:active{transform:scale(.97)}
+#welcome-name::placeholder{color:rgba(255,255,255,.55)}
+#welcome-name:focus{outline:none;border-color:#fff;background:rgba(255,255,255,.2)}
+</style>
+</head>
+<body>
+<!-- ============================ HTML ============================ -->
+<div id="bg3d"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+<div id="shell">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="logo" id="ic-brand"></div>
+      <div class="name">VISIT AI<small>ASSISTENTE DO CORRETOR</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sb-foot">
+      <div class="avatar" id="me-av">R</div>
+      <div class="who"><b id="me-name">Corretor</b><span id="me-role">Realtec</span></div>
+    </div>
+  </aside>
+
+  <div id="main">
+    <header class="topbar">
+      <button class="icon-btn" id="hamburger" data-ic="menu" title="Menu"></button>
+      <button class="icon-btn" id="toggle-sb" data-ic="sidebar" title="Recolher"></button>
+      <button class="searchbar" id="open-search">
+        <span data-ic="search"></span>
+        <span>Buscar clientes, imóveis, ações…</span>
+        <span class="kbd">/</span>
+      </button>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="theme-btn" data-ic="moon" title="Tema"></button>
+      <button class="btn primary" id="luna-top-btn"><span data-ic="building3d"></span> Luna</button>
+    </header>
+    <main id="view"></main>
+  </div>
+</div>
+
+<button id="luna-fab" title="Falar com a Luna" data-ic="building3d"></button>
+
+<nav id="botnav"></nav>
+
+<div id="luna">
+  <div class="luna-box">
+    <div class="luna-top">
+      <div class="luna-orb" id="luna-orb-ic"></div>
+      <input id="luna-input" placeholder="Peça algo à Luna… ex.: mostrar clientes quentes" autocomplete="off">
+      <button class="icon-btn" id="luna-close" data-ic="x"></button>
+    </div>
+    <div class="luna-body" id="luna-body"></div>
+    <div class="luna-hint" id="luna-hint"></div>
+  </div>
+</div>
+
+<div id="scrim"></div>
+<div id="toasts"></div>
+
+<div id="welcome">
+  <div class="welcome-card">
+    <div class="welcome-orb" id="welcome-ic"></div>
+    <h2 id="welcome-title">Bem-vindo ao VISIT AI</h2>
+    <p id="welcome-msg">Espero te ajudar em cada etapa da sua jornada rumo ao sucesso.</p>
+    <div id="welcome-setup" style="display:none;text-align:left;margin-bottom:18px">
+      <label style="display:block;font-size:12px;font-weight:600;color:rgba(255,255,255,.8);margin-bottom:6px;letter-spacing:.02em">Como podemos te chamar?</label>
+      <input id="welcome-name" class="inp" placeholder="Seu nome" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="done"
+        style="width:100%;height:46px;border-radius:13px;padding:0 16px;background:rgba(255,255,255,.14);
+        border:1px solid rgba(255,255,255,.32);color:#fff;font-size:16px;font-weight:600">
+    </div>
+    <button class="btn" id="welcome-ok">Vamos começar</button>
+  </div>
+</div>
+
+<!-- ============================ JAVASCRIPT ============================ -->
+<script>
+"use strict";
+/* ===================================================================
+   VISIT AI — sistema local em arquivo único
+   Módulos internos: Store, DB, UI, Icons, Views, Luna, Router
+   =================================================================== */
+
+/* ---------- Ícones SVG (stroke) ---------- */
+const ICONS = {
+  brand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>',
+  dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><path d="M16.5 5.5a3 3 0 0 1 0 5.6"/><path d="M17.5 14.6c2.2.6 3.8 2.5 3.8 5"/></svg>',
+  building:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h.01M15 7h.01M9 11h.01M15 11h.01M9 15h.01M15 15h.01"/><path d="M10 21v-3h4v3"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>',
+  calc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h4"/></svg>',
+  compare:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M6 8l-3 3 3 3M18 8l3 3-3 3"/><path d="M3 11h6M15 11h6"/></svg>',
+  docs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>',
+  sparkles:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>',
+  building3d:'<svg viewBox="0 0 24 24" class="bld3d-spin"><g class="bld3d-float">'
+    +'<path d="M5 7L12 11V21L5 17V7Z" fill="currentColor" opacity=".5"/>'
+    +'<path d="M19 7L12 11V21L19 17V7Z" fill="currentColor" opacity=".85"/>'
+    +'<path d="M5 7L12 3L19 7L12 11L5 7Z" fill="currentColor"/>'
+    +'<rect class="bld3d-win w1" x="7" y="13" width="1.3" height="1.3" fill="currentColor"/>'
+    +'<rect class="bld3d-win w2" x="7" y="16.2" width="1.3" height="1.3" fill="currentColor"/>'
+    +'<rect class="bld3d-win w3" x="10" y="14.6" width="1.3" height="1.3" fill="currentColor"/>'
+    +'<rect class="bld3d-win w4" x="10" y="17.8" width="1.3" height="1.3" fill="currentColor"/>'
+    +'<rect class="bld3d-win w5" x="15.7" y="13" width="1.3" height="1.3" fill="currentColor"/>'
+    +'<rect class="bld3d-win w6" x="15.7" y="16.2" width="1.3" height="1.3" fill="currentColor"/>'
+    +'<rect class="bld3d-win w7" x="12.7" y="14.6" width="1.3" height="1.3" fill="currentColor"/>'
+    +'<rect class="bld3d-win w8" x="12.7" y="17.8" width="1.3" height="1.3" fill="currentColor"/>'
+    +'</g></svg>',
+  buildingScene:'<svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">'
+    +'<defs>'
+      +'<linearGradient id="bscnSkyGrad" x1="0" y1="0" x2="0" y2="1">'
+        +'<stop offset="0" stop-color="#fff" stop-opacity=".22"/>'
+        +'<stop offset="1" stop-color="#fff" stop-opacity="0"/>'
+      +'</linearGradient>'
+      +'<linearGradient id="bscnBldGrad" x1="0" y1="0" x2="1" y2="1">'
+        +'<stop offset="0" stop-color="#22bfdb"/>'
+        +'<stop offset="1" stop-color="#5b52e0"/>'
+      +'</linearGradient>'
+      +'<linearGradient id="bscnRoadGrad" x1="0" y1="0" x2="0" y2="1">'
+        +'<stop offset="0" stop-color="#241d5e" stop-opacity=".35"/>'
+        +'<stop offset="1" stop-color="#241d5e" stop-opacity=".55"/>'
+      +'</linearGradient>'
+    +'</defs>'
+    +'<rect x="0" y="0" width="180" height="112" fill="url(#bscnSkyGrad)"/>'
+    +'<g clip-path="url(#bscnClip)">'
+    +'<clipPath id="bscnClip"><rect x="0" y="0" width="180" height="112" rx="22"/></clipPath>'
+    +'<g class="bscn-cloud bscn-cloud1"><ellipse cx="20" cy="18" rx="14" ry="6"/><ellipse cx="30" cy="15" rx="10" ry="5"/><ellipse cx="10" cy="15" rx="8" ry="4.5"/></g>'
+    +'<g class="bscn-cloud bscn-cloud2"><ellipse cx="70" cy="12" rx="12" ry="5"/><ellipse cx="79" cy="10" rx="8" ry="4"/><ellipse cx="61" cy="10" rx="7" ry="3.6"/></g>'
+    +'<g class="bscn-cloud bscn-cloud3"><ellipse cx="130" cy="22" rx="11" ry="4.6"/><ellipse cx="138" cy="20" rx="7" ry="3.6"/><ellipse cx="122" cy="20" rx="6.5" ry="3.4"/></g>'
+    +'<rect x="36" y="66" width="20" height="28" rx="2" fill="#fff" opacity=".35"/>'
+    +'<rect x="41" y="72" width="3.4" height="3.4" fill="#fff" opacity=".55"/>'
+    +'<rect x="48" y="72" width="3.4" height="3.4" fill="#fff" opacity=".55"/>'
+    +'<rect x="41" y="80" width="3.4" height="3.4" fill="#fff" opacity=".55"/>'
+    +'<rect x="48" y="80" width="3.4" height="3.4" fill="#fff" opacity=".55"/>'
+    +'<rect x="104" y="50" width="22" height="44" rx="2" fill="#fff" opacity=".45"/>'
+    +'<rect x="109" y="57" width="3.4" height="3.4" fill="#fff" opacity=".6"/>'
+    +'<rect x="117" y="57" width="3.4" height="3.4" fill="#fff" opacity=".6"/>'
+    +'<rect x="109" y="65" width="3.4" height="3.4" fill="#fff" opacity=".6"/>'
+    +'<rect x="117" y="65" width="3.4" height="3.4" fill="#fff" opacity=".6"/>'
+    +'<rect x="109" y="73" width="3.4" height="3.4" fill="#fff" opacity=".6"/>'
+    +'<rect x="117" y="73" width="3.4" height="3.4" fill="#fff" opacity=".6"/>'
+    +'<line x1="82" y1="30" x2="82" y2="20" stroke="url(#bscnBldGrad)" stroke-width="2" stroke-linecap="round"/>'
+    +'<circle class="bscn-win" cx="82" cy="19" r="2.2" fill="#ef4444"/>'
+    +'<rect x="64" y="30" width="32" height="64" rx="3" fill="url(#bscnBldGrad)"/>'
+    +'<rect x="62" y="27" width="36" height="5" rx="2.5" fill="#5b52e0"/>'
+    +'<rect class="bscn-win" x="70" y="40" width="4.4" height="4.4" rx="1" fill="#f59e0b" style="animation-delay:.1s"/>'
+    +'<rect class="bscn-win" x="79" y="40" width="4.4" height="4.4" rx="1" fill="#f59e0b" style="animation-delay:.6s"/>'
+    +'<rect class="bscn-win" x="88" y="40" width="4.4" height="4.4" rx="1" fill="#f59e0b" style="animation-delay:.3s"/>'
+    +'<rect class="bscn-win" x="70" y="51" width="4.4" height="4.4" rx="1" fill="#f59e0b" style="animation-delay:.9s"/>'
+    +'<rect class="bscn-win" x="79" y="51" width="4.4" height="4.4" rx="1" fill="#f59e0b" style="animation-delay:.2s"/>'
+    +'<rect class="bscn-win" x="88" y="51" width="4.4" height="4.4" rx="1" fill="#f59e0b" style="animation-delay:.7s"/>'
+    +'<rect class="bscn-win" x="70" y="62" width="4.4" height="4.4" rx="1" fill="#f59e0b" style="animation-delay:.4s"/>'
+    +'<rect class="bscn-win" x="79" y="62" width="4.4" height="4.4" rx="1" fill="#f59e0b" style="animation-delay:1s"/>'
+    +'<rect class="bscn-win" x="88" y="62" width="4.4" height="4.4" rx="1" fill="#f59e0b" style="animation-delay:.5s"/>'
+    +'<rect class="bscn-win" x="70" y="73" width="4.4" height="4.4" rx="1" fill="#f59e0b" style="animation-delay:.8s"/>'
+    +'<rect class="bscn-win" x="88" y="73" width="4.4" height="4.4" rx="1" fill="#f59e0b" style="animation-delay:0s"/>'
+    +'<rect x="77" y="85" width="10" height="9" rx="1.5" fill="#241d5e" opacity=".55"/>'
+    +'<rect x="0" y="94" width="180" height="18" fill="url(#bscnRoadGrad)"/>'
+    +'<rect x="0" y="102" width="180" height="2.4" fill="#fff" opacity=".55" stroke-dasharray="6 6"/>'
+    +'<g class="bscn-car">'
+      +'<rect x="0" y="83" width="30" height="10" rx="3.5" fill="#fff"/>'
+      +'<rect x="5" y="77" width="16" height="8" rx="3" fill="#22bfdb"/>'
+      +'<circle class="bscn-wheel" cx="7" cy="93" r="3.4" fill="#241d5e" opacity=".85"/>'
+      +'<circle class="bscn-wheel" cx="23" cy="93" r="3.4" fill="#241d5e" opacity=".85"/>'
+    +'</g>'
+    +'</g>'
+    +'</svg>',
+  menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  sidebar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M3.5 3.5l2 2M18.5 18.5l2 2M1.5 12h3M19.5 12h3M3.5 20.5l2-2M18.5 5.5l2-2"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.7 2z"/></svg>',
+  whats:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.6-4.5A8.5 8.5 0 1 1 12 20.5 8.4 8.4 0 0 1 7.5 19L3 21z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5.6 0 .9-.7.5-1.1l-1-1a.8.8 0 0 0-.9-.2l-.7.3a4 4 0 0 1-1.7-1.7l.3-.7a.8.8 0 0 0-.2-.9l-1-1c-.4-.4-1.1-.1-1.1.5z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  fire:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s5 4 5 9a5 5 0 0 1-10 0c0-1.5.6-2.7 1.3-3.6C8.7 8.3 9 10 10 10c1 0 1-2 .5-3.5C10 5 12 3.5 12 2z"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.3 7-11a7 7 0 0 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M17 14h.01"/></svg>',
+  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12l-4 4H4z"/><path d="M16 20v-4h4M8 9h8M8 13h5"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 11l5 5 5-5M5 21h14"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8M7 13l5-5 5 5M5 3h14"/></svg>',
+  route:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H14a4 4 0 0 0 0-8H10a4 4 0 0 1 0-8h5.5"/></svg>'
+};
+const icon = n => ICONS[n] || '';
+
+/* ---------- Store: LocalStorage com fallback em memória ---------- */
+class Store {
+  constructor(key){ this.key = key; this.mem = null;
+    try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); this.ok=true; }
+    catch(e){ this.ok=false; this.mem={}; }
+  }
+  read(){
+    if(!this.ok) return this.mem[this.key] || null;
+    try{ const r = localStorage.getItem(this.key); return r?JSON.parse(r):null; }catch(e){ return null; }
+  }
+  write(v){
+    if(!this.ok){ this.mem[this.key]=v; return; }
+    try{ localStorage.setItem(this.key, JSON.stringify(v)); }catch(e){ UI.toast('Armazenamento cheio','warn'); }
+  }
+}
+
+/* ---------- Utilidades ---------- */
+const uid = () => 'id_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const brl = n => (n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const numBR = n => (n||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const parseNum = s => { if(typeof s==='number')return s; if(!s)return 0;
+  return parseFloat(String(s).replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3})/g,'').replace(',','.'))||0; };
+const today = () => new Date();
+const iso = d => (d instanceof Date? d : new Date(d)).toISOString();
+const sameDay = (a,b)=>{a=new Date(a);b=new Date(b);return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();};
+const fmtDate = d => new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+const fmtDateTime = d => new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const fmtFull = d => new Date(d).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+const daysBetween = (a,b)=>Math.floor((new Date(b)-new Date(a))/86400000);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+/* corrige abreviações/gírias/erros de digitação comuns antes da Luna interpretar a frase */
+const SLANG_MAP = [
+  [/\bvc\b/g,'voce'],[/\bvcs\b/g,'voces'],[/\bpq\b/g,'porque'],[/\btb\b/g,'tambem'],[/\btbm\b/g,'tambem'],
+  [/\bq\b/g,'que'],[/\bqro\b/g,'quero'],[/\bpra\b/g,'para'],[/\bpro\b/g,'para o'],[/\bta\b/g,'esta'],
+  [/\bce\b/g,'voce'],[/\bblz\b/g,'beleza'],[/\bvlw\b/g,'valeu'],[/\bobg\b/g,'obrigado'],
+  [/\bimovel\b/g,'imovel'],[/\bimoveis\b/g,'imoveis'],[/\bapto\b/g,'apartamento'],[/\bapt\b/g,'apartamento'],
+  [/\bclinte\b/g,'cliente'],[/\bclietne\b/g,'cliente'],[/\bcliete\b/g,'cliente'],
+  [/\breuniao\b/g,'visita'],[/\bagendamento\b/g,'visita'],
+  [/\bhj\b/g,'hoje'],[/\bmn\b/g,'amanha'],[/\bamnha\b/g,'amanha'],[/\bamanaha\b/g,'amanha']
+];
+const fixText = t => { let n=norm(t); SLANG_MAP.forEach(([re,rep])=>n=n.replace(re,rep)); return n; };
+
+const STAGES = ['Lead','Contato','Apresentação','Visita','Simulação','Proposta','Contrato','Entrega','Pós-venda'];
+const CARACT = ['Varanda','Pet friendly','Vaga dupla','Suíte','Lazer completo','Sacada gourmet','Vista livre','Portaria 24h','Mobiliado','Acessível'];
+
+/* ---------- DB: coleções + seed ---------- */
+class Database {
+  constructor(){
+    this.store = new Store('visitai.db.v1');
+    this.data = this.store.read();
+    if(!this.data){ this.data = this.seed(); this.save(); }
+  }
+  save(){ this.store.write(this.data); }
+  col(name){ return this.data[name] || (this.data[name]=[]); }
+  all(name){ return this.col(name).filter(x=>!x.deleted); }
+  get(name,id){ return this.col(name).find(x=>x.id===id && !x.deleted); }
+  insert(name,obj){ obj.id=obj.id||uid(); obj.createdAt=iso(today()); obj.updatedAt=obj.createdAt;
+    this.col(name).unshift(obj); this.save(); return obj; }
+  update(name,id,patch){ const o=this.get(name,id); if(o){Object.assign(o,patch);o.updatedAt=iso(today());this.save();} return o; }
+  remove(name,id){ const o=this.get(name,id); if(o){o.deleted=true;this.save();} }
+  restore(name,id){ const o=this.col(name).find(x=>x.id===id); if(o){o.deleted=false;this.save();} }
+  activity(ownerType,ownerId,type,summary){
+    this.insert('activities',{ownerType,ownerId,type,summary}); }
+
+  seed(){
+    const bId1=uid(), bId2=uid(), bId3=uid();
+    const builders=[
+      {id:bId1,name:'Cyrela',contact:'(11) 3059-0000',note:'Alto padrão'},
+      {id:bId2,name:'MRV',contact:'(11) 4000-1010',note:'Econômico / MCMV'},
+      {id:bId3,name:'Tenda',contact:'(11) 4004-2020',note:'Entrada facilitada'}
+    ];
+    const mk=(o)=>Object.assign({id:uid(),createdAt:iso(today()),updatedAt:iso(today()),caract:[],photos:[]},o);
+    const developments=[
+      mk({name:'Opera Residence',builderId:bId1,city:'Santo André',district:'Jardim',type:'Apartamento',
+        price:640000,area:78,dorm:2,suites:1,vagas:2,delivery:'Dez/2026',status:'Em obras',
+        desc:'Apartamentos de 2 dormitórios com varanda gourmet e lazer completo no coração de Santo André.',
+        caract:['Varanda','Pet friendly','Suíte','Lazer completo','Portaria 24h'],
+        map:'Av. Industrial, 600 - Santo André',photos:[]}),
+      mk({name:'Vista Parque',builderId:bId2,city:'São Bernardo do Campo',district:'Centro',type:'Apartamento',
+        price:410000,area:52,dorm:2,suites:0,vagas:1,delivery:'Jun/2025',status:'Pronto',
+        desc:'2 dormitórios prontos para morar, próximo ao metrô e com vaga coberta.',
+        caract:['Pet friendly','Portaria 24h','Acessível'],map:'Rua Marechal, 120 - SBC',photos:[]}),
+      mk({name:'Solar das Flores',builderId:bId3,city:'Santo André',district:'Utinga',type:'Apartamento',
+        price:298000,area:44,dorm:2,suites:0,vagas:1,delivery:'Pronto',status:'Pronto',
+        desc:'Entrada facilitada, ideal para primeiro imóvel com uso de FGTS.',
+        caract:['Acessível','Portaria 24h'],map:'Rua das Flores, 45 - Santo André',photos:[]}),
+      mk({name:'Loft Central',builderId:bId1,city:'São Caetano do Sul',district:'Centro',type:'Studio',
+        price:520000,area:38,dorm:1,suites:1,vagas:1,delivery:'Mar/2027',status:'Lançamento',
+        desc:'Studios e lofts de alto padrão, mobiliados, para investidores.',
+        caract:['Mobiliado','Vista livre','Sacada gourmet','Vaga dupla'],map:'Rua Rio Branco, 900 - SCS',photos:[]})
+    ];
+    const now=today();
+    const dPlus=(days,h=9)=>{const d=new Date(now);d.setDate(d.getDate()+days);d.setHours(h,0,0,0);return iso(d);};
+    const cli=(o)=>Object.assign({id:uid(),createdAt:iso(now),updatedAt:iso(now),prefs:{},stage:'Lead',
+      caract:[]},o);
+    const c1=cli({name:'Ana Souza',phone:'11987650001',email:'ana@email.com',temp:'quente',goal:'moradia',
+      city:'Santo André',district:'Jardim',propType:'Apartamento',income:8500,down:60000,fgts:32000,
+      financing:true,budgetMax:660000,stage:'Visita',caract:['Varanda'],
+      note:'Quer 2 dormitórios com varanda. Gostou do Opera.'});
+    const c2=cli({name:'João Pereira',phone:'11987650002',email:'joao@email.com',temp:'morno',goal:'moradia',
+      city:'São Bernardo do Campo',district:'Centro',propType:'Apartamento',income:5200,down:20000,fgts:18000,
+      financing:true,budgetMax:430000,stage:'Simulação',caract:['Pet friendly'],
+      note:'Primeiro imóvel, pretende usar FGTS.'});
+    const c3=cli({name:'Marina Alves',phone:'11987650003',email:'marina@email.com',temp:'quente',goal:'investimento',
+      city:'São Caetano do Sul',district:'Centro',propType:'Studio',income:15000,down:120000,fgts:0,
+      financing:false,budgetMax:560000,stage:'Proposta',caract:['Mobiliado'],
+      note:'Investidora, busca studio para locação.'});
+    const c4=cli({name:'Leandro Costa',phone:'11987650004',email:'leo@email.com',temp:'frio',goal:'moradia',
+      city:'Santo André',district:'Utinga',propType:'Apartamento',income:3600,down:8000,fgts:12000,
+      financing:true,budgetMax:310000,stage:'Contato',caract:[],note:'Renda menor, foco em MCMV.'});
+    const clients=[c1,c2,c3,c4];
+
+    const visits=[
+      {id:uid(),clientId:c1.id,developmentId:developments[0].id,when:dPlus(0,9),status:'agendada',result:''},
+      {id:uid(),clientId:c3.id,developmentId:developments[3].id,when:dPlus(0,14),status:'agendada',result:''},
+      {id:uid(),clientId:c2.id,developmentId:developments[1].id,when:dPlus(-3,10),status:'realizada',result:'Gostou, pediu simulação'},
+      {id:uid(),clientId:c4.id,developmentId:developments[2].id,when:dPlus(-6,15),status:'realizada',result:'Achou pequeno'}
+    ].map(v=>Object.assign({createdAt:iso(now)},v));
+
+    const reminders=[
+      {id:uid(),title:'Enviar tabela do Opera para Ana',when:dPlus(0,18),clientId:c1.id,done:false},
+      {id:uid(),title:'Ligar para João sobre FGTS',when:dPlus(1,10),clientId:c2.id,done:false},
+      {id:uid(),title:'Cobrar documentos da Marina',when:dPlus(-1,9),clientId:c3.id,done:false}
+    ].map(r=>Object.assign({createdAt:iso(now)},r));
+
+    const appointments=[
+      {id:uid(),title:'Reunião equipe',type:'compromisso',when:dPlus(2,8),clientId:null},
+      {id:uid(),title:'Retorno visita Opera',type:'retorno',when:dPlus(2,16),clientId:c1.id}
+    ].map(a=>Object.assign({createdAt:iso(now)},a));
+
+    const notes=[
+      {id:uid(),ownerType:'client',ownerId:c1.id,text:'Cliente decide junto com o marido. Melhor horário: fim de tarde.',createdAt:iso(now)}
+    ];
+    const activities=[
+      {id:uid(),ownerType:'client',ownerId:c1.id,type:'stage',summary:'Avançou para Visita',createdAt:dPlus(-2,10)},
+      {id:uid(),ownerType:'client',ownerId:c1.id,type:'note',summary:'Observação adicionada',createdAt:dPlus(-2,11)},
+      {id:uid(),ownerType:'client',ownerId:c3.id,type:'stage',summary:'Avançou para Proposta',createdAt:dPlus(-1,15)}
+    ];
+
+    return {
+      builders, developments, clients, visits, reminders, appointments, notes, activities,
+      documents:[], simulations:[],
+      profile:{name:'',role:''},
+      settings:{theme:'light', itbi:2, registro:1, taxaAnual:11.5, prazoPadrao:360, sidebarCollapsed:false}
+    };
+  }
+}
+
+/* ---------- UI helpers ---------- */
+const UI = {
+  toast(msg,type='ok',action){
+    const ics={ok:'check',info:'sparkles',warn:'bell'};
+    const t=document.createElement('div'); t.className='toast '+type;
+    t.innerHTML=`<span class="ic">${icon(ics[type]||'check')}</span><span>${esc(msg)}</span>${action?`<button class="toast-action">${esc(action.label)}</button>`:''}`;
+    document.getElementById('toasts').appendChild(t);
+    const life=action?5200:2600;
+    const dismiss=()=>{t.style.transition='opacity .3s,transform .3s';t.style.opacity='0';t.style.transform='translateY(10px)';
+      setTimeout(()=>t.remove(),300);};
+    const timer=setTimeout(dismiss,life);
+    if(action){ t.querySelector('.toast-action').onclick=()=>{clearTimeout(timer);action.onClick();dismiss();}; }
+  },
+  modal(title,bodyHTML,footHTML,wide){
+    const scrim=document.getElementById('scrim');
+    scrim.innerHTML=`<div class="modal ${wide?'wide':''}">
+      <div class="modal-h"><h3>${esc(title)}</h3><button class="icon-btn" data-close>${icon('x')}</button></div>
+      <div class="modal-b">${bodyHTML}</div>
+      ${footHTML?`<div class="modal-f">${footHTML}</div>`:''}</div>`;
+    scrim.classList.add('on');
+    scrim.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>UI.closeModal());
+    return scrim.querySelector('.modal');
+  },
+  closeModal(){ const s=document.getElementById('scrim'); s.classList.remove('on'); s.innerHTML=''; },
+  confirm(msg,onYes,danger){
+    UI.modal('Confirmar',`<p style="font-size:15px;line-height:1.6">${esc(msg)}</p>`,
+      `<button class="btn ghost" data-close>Cancelar</button>
+       <button class="btn ${danger?'danger':'primary'}" id="cf-yes">${danger?'Excluir':'Confirmar'}</button>`);
+    document.getElementById('cf-yes').onclick=()=>{UI.closeModal();onYes&&onYes();};
+  }
+};
+document.getElementById('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')UI.closeModal();});
+
+/* =================================================================== */
+let db;
+/* ---------- Regras de negócio / consultas ---------- */
+const Q = {
+  hotClients(){ return db.all('clients').filter(c=>c.temp==='quente'); },
+  todayVisits(){ return db.all('visits').filter(v=>sameDay(v.when,today())); },
+  tomorrowVisits(){ const t=new Date(today());t.setDate(t.getDate()+1); return db.all('visits').filter(v=>sameDay(v.when,t)); },
+  weekVisits(){ const s=new Date(today());const e=new Date(today());e.setDate(e.getDate()+7);
+    return db.all('visits').filter(v=>new Date(v.when)>=s&&new Date(v.when)<=e); },
+  pending(){ return db.all('reminders').filter(r=>!r.done); },
+  overdue(){ return Q.pending().filter(r=>new Date(r.when)<today()); },
+  lastVisits(n=5){ return db.all('visits').filter(v=>v.status==='realizada')
+    .sort((a,b)=>new Date(b.when)-new Date(a.when)).slice(0,n); },
+  clientName(id){ const c=db.get('clients',id); return c?c.name:'—'; },
+  devName(id){ const d=db.get('developments',id); return d?d.name:'—'; },
+  builderName(id){ const b=db.get('builders',id); return b?b.name:'—'; },
+  matches(client){ // compatibilidade cliente↔imóvel
+    const max=client.budgetMax||Infinity;
+    return db.all('developments').map(d=>{
+      let s=0; if(d.price<=max)s+=40; else if(d.price<=max*1.1)s+=15;
+      if(norm(d.city)===norm(client.city))s+=20;
+      if(norm(d.district)===norm(client.district))s+=10;
+      if(norm(d.type)===norm(client.propType))s+=15;
+      (client.caract||[]).forEach(c=>{if((d.caract||[]).includes(c))s+=8;});
+      return {dev:d,score:Math.min(100,s)};
+    }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  },
+  nextBestAction(){
+    const over=Q.overdue()[0];
+    if(over){const c=over.clientId?db.get('clients',over.clientId):null;
+      return {title:over.title,sub:'Pendência atrasada'+(c?` · ${c.name}`:''),clientId:over.clientId,kind:'reminder',id:over.id};}
+    const tv=Q.todayVisits()[0];
+    if(tv){const c=db.get('clients',tv.clientId);
+      return {title:`Visita hoje: ${Q.devName(tv.developmentId)}`,sub:(c?c.name:'')+' · '+fmtDateTime(tv.when),clientId:tv.clientId,kind:'visit',id:tv.id};}
+    // cliente quente sem contato
+    const hot=Q.hotClients().map(c=>({c,d:daysBetween(c.updatedAt,today())})).sort((a,b)=>b.d-a.d)[0];
+    if(hot){return {title:`Retomar contato com ${hot.c.name}`,sub:`Cliente quente · ${hot.d} dia(s) sem atualização`,clientId:hot.c.id,kind:'client'};}
+    const lead=db.all('clients').find(c=>c.stage==='Lead');
+    if(lead)return {title:`Fazer primeiro contato com ${lead.name}`,sub:'Novo lead na jornada',clientId:lead.id,kind:'client'};
+    return {title:'Tudo em dia 🎉',sub:'Nenhuma ação urgente no momento',kind:'none'};
+  },
+  byTemp(temp){ return db.all('clients').filter(c=>c.temp===temp); },
+  staleClients(days=7){ return db.all('clients')
+    .filter(c=>!['Contrato','Entrega','Pós-venda'].includes(c.stage))
+    .map(c=>({c,d:daysBetween(c.updatedAt,today())}))
+    .filter(x=>x.d>=days).sort((a,b)=>b.d-a.d); },
+  clientsByStage(q){ const target=STAGES.find(s=>norm(s).includes(norm(q))||norm(q).includes(norm(s)));
+    return target?{stage:target,list:db.all('clients').filter(c=>c.stage===target)}:null; },
+  devsByStatus(q){ const known=['Pronto','Em obras','Lançamento'];
+    const target=known.find(s=>norm(s).includes(norm(q))||norm(q).includes(norm(s)));
+    return target?{status:target,list:db.all('developments').filter(d=>d.status===target)}:null; },
+  topBudgetClient(){ return db.all('clients').filter(c=>c.budgetMax).sort((a,b)=>b.budgetMax-a.budgetMax)[0]; },
+  avgBudget(){ const cs=db.all('clients').filter(c=>c.budgetMax); if(!cs.length)return 0;
+    return cs.reduce((s,c)=>s+c.budgetMax,0)/cs.length; }
+};
+
+/* ---------- Simulador financeiro ---------- */
+const Sim = {
+  monthlyRate(annualPct){ return Math.pow(1+annualPct/100,1/12)-1; },
+  price(pv,i,n){ if(i===0)return pv/n; return pv*i/(1-Math.pow(1+i,-n)); },
+  run({price,down,months,annual,income,system}){
+    const s=db.data.settings;
+    const financed=Math.max(0,price-down);
+    const i=Sim.monthlyRate(annual);
+    let first=0,last=0,parcela=0;
+    if(months>0){
+      if(system==='SAC'){ const amort=financed/months; first=amort+financed*i; last=amort+amort*i; parcela=first; }
+      else { parcela=Sim.price(financed,i,months); first=parcela; last=parcela; }
+    }
+    const itbi=price*(s.itbi/100), registro=price*(s.registro/100);
+    const commit=income>0?(parcela/income*100):0;
+    // valor máximo recomendado: parcela máx 30% renda
+    const maxParcela=income*0.30;
+    let maxFinanced=0;
+    if(months>0){
+      if(system==='SAC'){ maxFinanced=maxParcela/(1/months+i); }
+      else { maxFinanced=i===0?maxParcela*months:maxParcela*(1-Math.pow(1+i,-months))/i; }
+    }
+    const maxTotal=maxFinanced+down;
+    return {financed,parcela,first,last,itbi,registro,commit,maxTotal,system,total:financed+itbi+registro+down};
+  }
+};
+
+/* =================================================================== */
+/* ---------- VIEWS ---------- */
+const V = {};
+const view = () => document.getElementById('view');
+
+V.dashboard=()=>{
+  const nba=Q.nextBestAction();
+  const kpis=[
+    {ic:'users',num:db.all('clients').length,lbl:'Clientes ativos'},
+    {ic:'fire',num:Q.hotClients().length,lbl:'Clientes quentes'},
+    {ic:'calendar',num:Q.todayVisits().length,lbl:'Visitas hoje'},
+    {ic:'bell',num:Q.pending().length,lbl:'Pendências'}
+  ];
+  const acts = nba.kind==='none'?'':`<div class="acts">
+    ${nba.clientId?`<button class="btn solid" onclick="go('/clients/${nba.clientId}')">Abrir cliente</button>`:''}
+    ${nba.kind==='reminder'?`<button class="btn" onclick="doneReminder('${nba.id}')">Concluir</button>`:''}
+    ${nba.kind==='client'?`<button class="btn" onclick="Luna.open('criar lembrete')">Criar lembrete</button>`:''}
+  </div>`;
+  view().innerHTML=`<div class="page">
+    <div class="page-head"><div><h1>${greeting()}</h1>
+      <p>${cap(fmtFull(today()))}</p></div>
+      <button class="btn primary" onclick="Luna.open('')">${icon('sparkles')} Perguntar à Luna</button></div>
+
+    <button class="nba" style="width:100%;text-align:left" ${nba.clientId?`onclick="go('/clients/${nba.clientId}')"`:''}>
+      <div class="lab">Próxima melhor ação</div><h2>${esc(nba.title)}</h2><p>${esc(nba.sub)}</p>${acts}</button>
+
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:16px">
+      ${kpis.map(k=>`<div class="card pad kpi"><div class="ic">${icon(k.ic)}</div>
+        <div class="num">${k.num}</div><div class="lbl">${k.lbl}</div></div>`).join('')}
+    </div>
+
+    <div class="grid" style="grid-template-columns:1.2fr 1fr;margin-top:16px">
+      <div class="card pad">
+        <div class="sec-title">${icon('calendar')} Agenda de hoje</div>
+        ${dayAgendaList()}
+      </div>
+      <div class="card pad">
+        <div class="sec-title">${icon('fire')} Clientes quentes</div>
+        ${Q.hotClients().length?Q.hotClients().map(c=>rowClient(c)).join(''):emptyMini('Nenhum cliente quente')}
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+      <div class="card pad">
+        <div class="sec-title">${icon('clock')} Últimas visitas</div>
+        ${Q.lastVisits().length?Q.lastVisits().map(v=>{const c=db.get('clients',v.clientId);
+          return `<div class="list-row"><div class="avatar" style="background:linear-gradient(135deg,#3b82f6,#8b5cf6)">${initials(c?c.name:'?')}</div>
+          <div class="rt"><b>${esc(c?c.name:'—')} · ${esc(Q.devName(v.developmentId))}</b>
+          <span>${fmtDateTime(v.when)} — ${esc(v.result||'sem observações')}</span></div></div>`;}).join(''):emptyMini('Sem visitas realizadas')}
+      </div>
+      <div class="card pad">
+        <div class="sec-title">${icon('bell')} Pendências</div>
+        ${Q.pending().length?Q.pending().slice(0,6).map(r=>rowReminder(r)).join(''):emptyMini('Nenhuma pendência')}
+      </div>
+    </div>
+  </div>`;
+};
+function dayAgendaList(){
+  const items=[];
+  Q.todayVisits().forEach(v=>items.push({when:v.when,txt:`Visita · ${Q.devName(v.developmentId)}`,sub:Q.clientName(v.clientId),go:`/clients/${v.clientId}`}));
+  db.all('appointments').filter(a=>sameDay(a.when,today())).forEach(a=>items.push({when:a.when,txt:a.title,sub:a.clientId?Q.clientName(a.clientId):'compromisso',go:a.clientId?`/clients/${a.clientId}`:'/agenda'}));
+  Q.pending().filter(r=>sameDay(r.when,today())).forEach(r=>items.push({when:r.when,txt:'Lembrete · '+r.title,sub:'',go:'/agenda'}));
+  items.sort((a,b)=>new Date(a.when)-new Date(b.when));
+  if(!items.length)return emptyMini('Nada agendado para hoje');
+  return items.map(i=>`<div class="list-row click" onclick="go('${i.go}')" style="cursor:pointer">
+    <div class="tag" style="min-width:52px;justify-content:center">${new Date(i.when).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>
+    <div class="rt"><b>${esc(i.txt)}</b><span>${esc(i.sub)}</span></div></div>`).join('');
+}
+function rowClient(c){return `<div class="list-row click" onclick="go('/clients/${c.id}')" style="cursor:pointer">
+  <div class="avatar">${initials(c.name)}</div><div class="rt"><b>${esc(c.name)}</b>
+  <span>${esc(c.city||'')} · ${esc(c.stage)}</span></div>${tempBadge(c.temp)}</div>`;}
+function rowReminder(r){return `<div class="list-row"><button class="icon-btn" onclick="doneReminder('${r.id}')" title="Concluir"
+  style="width:30px;height:30px;border:2px solid var(--line);border-radius:8px">${icon('check')}</button>
+  <div class="rt"><b>${esc(r.title)}</b><span>${fmtDateTime(r.when)}${r.clientId?' · '+esc(Q.clientName(r.clientId)):''}</span></div>
+  ${new Date(r.when)<today()?'<span class="tag" style="background:rgba(239,68,68,.14);color:var(--quente)">Atrasado</span>':''}</div>`;}
+
+/* ----- Clientes ----- */
+V.clients=()=>{
+  const st=state.clients||(state.clients={q:'',temp:'',goal:''});
+  let list=db.all('clients');
+  if(st.q){const q=norm(st.q);list=list.filter(c=>norm(c.name).includes(q)||norm(c.city).includes(q)||norm(c.phone).includes(q));}
+  if(st.temp)list=list.filter(c=>c.temp===st.temp);
+  if(st.goal)list=list.filter(c=>c.goal===st.goal);
+  view().innerHTML=`<div class="page">
+    <div class="page-head"><div><h1>Clientes</h1><p>${db.all('clients').length} clientes na base</p></div>
+      <button class="btn primary" onclick="editClient()">${icon('plus')} Novo cliente</button></div>
+    <div class="card pad" style="margin-bottom:16px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <div class="searchbar" style="max-width:320px;color:var(--text)"><span>${icon('search')}</span>
+          <input id="cq" class="inp" style="border:none;background:none;height:auto;padding:0" placeholder="Buscar por nome, cidade ou telefone" value="${esc(st.q)}"></div>
+        <div style="flex:1"></div>
+        ${['','frio','morno','quente'].map(t=>`<button class="chip ${st.temp===t?'sel':''}" onclick="setClientFilter('temp','${t}')">${t?cap(t):'Todas temp.'}</button>`).join('')}
+        ${['','moradia','investimento'].map(g=>`<button class="chip ${st.goal===g?'sel':''}" onclick="setClientFilter('goal','${g}')">${g?cap(g):'Todos objetivos'}</button>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      ${list.length?`<table class="tbl"><thead><tr><th>Cliente</th><th>Cidade</th><th>Objetivo</th><th>Orçamento</th><th>Jornada</th><th>Temp.</th></tr></thead>
+      <tbody>${list.map(c=>`<tr class="click" onclick="go('/clients/${c.id}')">
+        <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="width:30px;height:30px;font-size:11px">${initials(c.name)}</div>
+          <div><b>${esc(c.name)}</b><div class="small muted">${esc(c.phone||'')}</div></div></div></td>
+        <td>${esc(c.city||'—')}</td><td>${cap(c.goal||'—')}</td><td>${c.budgetMax?brl(c.budgetMax):'—'}</td>
+        <td><span class="tag">${esc(c.stage)}</span></td><td>${tempBadge(c.temp)}</td></tr>`).join('')}</tbody></table>`
+      :emptyState('users','Nenhum cliente encontrado','Ajuste os filtros ou cadastre um novo cliente.')}
+    </div></div>`;
+  const cq=document.getElementById('cq');
+  cq.oninput=e=>{st.q=e.target.value; clearTimeout(cq._t); cq._t=setTimeout(()=>{V.clients();document.getElementById('cq').focus();},180);};
+};
+window.setClientFilter=(k,v)=>{state.clients[k]=v;V.clients();};
+
+V.clientDetail=(id)=>{
+  const c=db.get('clients',id);
+  if(!c){go('/clients');return;}
+  const tab=state.clientTab||'perfil';
+  const matches=Q.matches(c).slice(0,4);
+  const acts=db.all('activities').filter(a=>a.ownerType==='client'&&a.ownerId===id).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const cnotes=db.all('notes').filter(n=>n.ownerType==='client'&&n.ownerId===id);
+  const cdocs=db.all('documents').filter(d=>d.clientId===id);
+  const cvisits=db.all('visits').filter(v=>v.clientId===id).sort((a,b)=>new Date(b.when)-new Date(a.when));
+  const body={
+    perfil:`
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+        <div class="card pad"><div class="sec-title">Dados</div>
+          ${infoRow('Telefone',c.phone,'phone')}${infoRow('E-mail',c.email)}
+          ${infoRow('Cidade',(c.city||'')+(c.district?' · '+c.district:''),'pin')}
+          ${infoRow('Objetivo',cap(c.goal))}${infoRow('Tipo desejado',c.propType)}
+          ${infoRow('Características',(c.caract||[]).join(', ')||'—')}</div>
+        <div class="card pad"><div class="sec-title">Financeiro</div>
+          ${infoRow('Renda',brl(c.income),'wallet')}${infoRow('Entrada',brl(c.down))}
+          ${infoRow('FGTS',brl(c.fgts))}${infoRow('Orçamento máx.',c.budgetMax?brl(c.budgetMax):'—')}
+          ${infoRow('Financiamento',c.financing?'Sim':'Não')}
+          <button class="btn sm" style="margin-top:8px" onclick="simulateFor('${c.id}')">${icon('calc')} Simular para este cliente</button></div>
+      </div>
+      <div class="card pad" style="margin-top:16px"><div class="sec-title">${icon('target')} Imóveis compatíveis</div>
+        ${matches.length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+          ${matches.map(m=>`<div class="card click pad" onclick="go('/developments/${m.dev.id}')">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <b>${esc(m.dev.name)}</b><span class="tag">${m.score}%</span></div>
+            <div class="small muted" style="margin-top:4px">${esc(m.dev.city)} · ${brl(m.dev.price)}</div>
+            <div style="margin-top:8px;height:6px;background:var(--line-2);border-radius:6px;overflow:hidden">
+              <div style="height:100%;width:${m.score}%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></div></div></div>`).join('')}</div>`
+          :emptyMini('Nenhum imóvel compatível ainda')}</div>`,
+    jornada:`<div class="card pad"><div class="sec-title">${icon('route')} Jornada do cliente</div>
+        <div class="journey">${STAGES.map((s,i)=>{const cur=STAGES.indexOf(c.stage);
+          const cls=i<cur?'done':(i===cur?'current':'');
+          return `<div class="jstep ${cls}" onclick="setStage('${c.id}','${s}')">
+            <div class="cir">${i<cur?icon('check'):i+1}</div><div class="lbl">${s}</div></div>`;}).join('')}</div>
+        <p class="small muted" style="margin-top:6px">Toque em uma etapa para atualizar a jornada. Etapa atual: <b>${esc(c.stage)}</b></p></div>
+      <div class="card pad" style="margin-top:16px"><div class="sec-title">${icon('calendar')} Visitas</div>
+        ${cvisits.length?cvisits.map(v=>`<div class="list-row"><div class="tag">${fmtDate(v.when)}</div>
+          <div class="rt"><b>${esc(Q.devName(v.developmentId))}</b><span>${esc(v.status)} — ${esc(v.result||'—')}</span></div></div>`).join('')
+          :emptyMini('Nenhuma visita registrada')}
+        <button class="btn sm" style="margin-top:10px" onclick="editVisit(null,'${c.id}')">${icon('plus')} Agendar visita</button></div>`,
+    timeline:`<div class="card pad"><div class="sec-title">${icon('clock')} Histórico</div>
+        ${acts.length?`<div class="tl">${acts.map(a=>`<div class="tl-item"><b>${esc(a.summary)}</b>
+          <div class="t">${fmtDateTime(a.createdAt)}</div></div>`).join('')}</div>`:emptyMini('Sem histórico ainda')}</div>`,
+    obs:`<div class="card pad"><div class="sec-title">${icon('note')} Observações</div>
+        ${cnotes.length?cnotes.map(n=>`<div class="card pad" style="margin-bottom:10px;box-shadow:none;background:var(--bg)">
+          <p style="line-height:1.6">${esc(n.text)}</p><div class="small muted" style="margin-top:6px">${fmtDateTime(n.createdAt)}</div></div>`).join('')
+          :emptyMini('Nenhuma observação')}
+        <div class="field" style="margin-top:8px"><textarea class="inp" id="new-note" placeholder="Escreva uma observação…"></textarea></div>
+        <button class="btn primary sm" onclick="addNote('${c.id}')">${icon('plus')} Adicionar observação</button></div>`,
+    docs:`<div class="card pad"><div class="sec-title">${icon('docs')} Documentos</div>
+        ${cdocs.length?cdocs.map(d=>`<div class="list-row"><div class="kpi"><div class="ic" style="width:32px;height:32px">${icon('docs')}</div></div>
+          <div class="rt"><b>${esc(d.name)}</b><span>${esc(d.type||'documento')} · ${fmtDate(d.createdAt)}</span></div>
+          ${d.url?`<a class="btn sm" href="${esc(d.url)}" target="_blank">Abrir</a>`:''}
+          <button class="icon-btn" onclick="delDoc('${d.id}','${c.id}')">${icon('trash')}</button></div>`).join('')
+          :emptyMini('Nenhum documento anexado')}
+        <button class="btn sm" style="margin-top:10px" onclick="addDoc('${c.id}')">${icon('plus')} Anexar documento</button></div>`
+  };
+  view().innerHTML=`<div class="page">
+    <button class="btn ghost sm" onclick="go('/clients')" style="margin-bottom:14px">${icon('back')} Clientes</button>
+    <div class="page-head"><div style="display:flex;align-items:center;gap:14px">
+      <div class="avatar" style="width:52px;height:52px;font-size:19px">${initials(c.name)}</div>
+      <div><h1 style="display:flex;align-items:center;gap:10px">${esc(c.name)} ${tempBadge(c.temp)}</h1>
+      <p>${cap(c.goal||'')} · ${esc(c.city||'')} · orçamento ${c.budgetMax?brl(c.budgetMax):'—'}</p></div></div>
+      <div style="display:flex;gap:8px">
+        ${c.phone?`<a class="btn sm" style="color:#25d366" href="${waLink(c.phone,'Olá '+c.name+'! ')}" target="_blank">${icon('whats')} WhatsApp</a>`:''}
+        <button class="btn sm" onclick="cycleTemp('${c.id}')">${icon('fire')} Temperatura</button>
+        <button class="btn sm" onclick="editClient('${c.id}')">${icon('edit')} Editar</button>
+        <button class="icon-btn danger" title="Excluir cliente" onclick="delClient('${c.id}')">${icon('trash')}</button>
+      </div></div>
+    <div class="tabs">
+      ${[['perfil','Perfil'],['jornada','Jornada'],['timeline','Timeline'],['obs','Observações'],['docs','Documentos']]
+        .map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="setClientTab('${k}')">${l}</button>`).join('')}
+    </div>
+    ${body[tab]}
+  </div>`;
+};
+window.setClientTab=(t)=>{state.clientTab=t;V.clientDetail(router.params.id);};
+window.delClient=(id)=>{
+  const c=db.get('clients',id); if(!c)return;
+  UI.confirm(`Excluir o cliente ${c.name}? Visitas, lembretes e observações ligados a ele deixarão de aparecer.`,()=>{
+    db.remove('clients',id);
+    UI.toast('Cliente excluído','ok',{label:'Desfazer',onClick:()=>{db.restore('clients',id);go('/clients/'+id);}});
+    go('/clients');
+  },true);
+};
+
+/* ----- Funil (pipeline por etapa da jornada) ----- */
+V.pipeline=()=>{
+  const clients=db.all('clients');
+  const byStage={}; STAGES.forEach(s=>byStage[s]=[]);
+  clients.forEach(c=>{(byStage[c.stage]||(byStage[c.stage]=[])).push(c);});
+  const money=stage=>byStage[stage].reduce((s,c)=>s+(c.budgetMax||0),0);
+  view().innerHTML=`<div class="page">
+    <div class="page-head"><div><h1>Funil de vendas</h1>
+      <p>${clients.length} clientes distribuídos nas etapas da jornada</p></div>
+      <button class="btn primary" onclick="editClient()">${icon('plus')} Novo cliente</button></div>
+    <div class="pipe">
+      ${STAGES.map(stage=>`<div class="pipe-col">
+        <div class="pipe-head"><b>${stage}</b><span class="chip" style="height:22px">${byStage[stage].length}</span></div>
+        <div class="pipe-sub">${money(stage)?brl(money(stage)):'—'}</div>
+        <div class="pipe-cards">
+          ${byStage[stage].map(c=>`<div class="pipe-card card" onclick="go('/clients/${c.id}')">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="avatar" style="width:26px;height:26px;font-size:10px">${initials(c.name)}</div>
+              <b style="flex:1;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</b>
+              ${tempBadge(c.temp)}</div>
+            <div class="small muted" style="margin-top:6px">${esc(c.city||'—')} · ${c.budgetMax?brl(c.budgetMax):'sem orçamento'}</div>
+            <div class="pipe-move" onclick="event.stopPropagation()">
+              ${STAGES.indexOf(stage)>0?`<button class="icon-btn" title="Etapa anterior" onclick="event.stopPropagation();moveStage('${c.id}',-1)">${icon('back')}</button>`:'<span></span>'}
+              ${STAGES.indexOf(stage)<STAGES.length-1?`<button class="icon-btn" title="Avançar etapa" onclick="event.stopPropagation();moveStage('${c.id}',1)" style="transform:rotate(180deg)">${icon('back')}</button>`:''}
+            </div></div>`).join('')||`<div class="pipe-empty">vazio</div>`}
+        </div></div>`).join('')}
+    </div></div>`;
+};
+window.moveStage=(id,dir)=>{const c=db.get('clients',id);const i=STAGES.indexOf(c.stage)+dir;
+  if(i<0||i>=STAGES.length)return;const stage=STAGES[i];
+  db.update('clients',id,{stage});db.activity('client',id,dir>0?'stage':'stage',(dir>0?'Avançou para ':'Voltou para ')+stage);
+  UI.toast('Jornada: '+stage,'ok');V.pipeline();};
+
+/* ----- Empreendimentos ----- */
+V.developments=()=>{
+  const st=state.dev||(state.dev={q:''});
+  let list=db.all('developments');
+  if(st.q){const q=norm(st.q);list=list.filter(d=>norm(d.name).includes(q)||norm(d.city).includes(q)||norm(d.desc).includes(q)||(d.caract||[]).some(c=>norm(c).includes(q)));}
+  view().innerHTML=`<div class="page">
+    <div class="page-head"><div><h1>Empreendimentos</h1><p>${db.all('developments').length} imóveis no catálogo</p></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="go('/comparator')">${icon('compare')} Comparar</button>
+        <button class="btn primary" onclick="editDev()">${icon('plus')} Novo empreendimento</button></div></div>
+    <div class="searchbar" style="max-width:360px;color:var(--text);margin-bottom:16px"><span>${icon('search')}</span>
+      <input id="dq" class="inp" style="border:none;background:none;height:auto;padding:0" placeholder="Buscar imóvel, cidade, característica" value="${esc(st.q)}"></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
+      ${list.length?list.map(d=>`<div class="card click" onclick="go('/developments/${d.id}')">
+        <div class="dev-hero" style="height:130px;border-radius:16px 16px 0 0">
+          ${d.photos&&d.photos[0]?`<img src="${esc(d.photos[0])}">`:''}
+          <div class="ov"><b style="font-size:17px">${esc(d.name)}</b><div class="small">${esc(d.city)}</div></div></div>
+        <div class="pad"><div style="display:flex;justify-content:space-between;align-items:center">
+          <b style="font-size:17px">${brl(d.price)}</b><span class="tag">${esc(d.status||'')}</span></div>
+          <div class="small muted" style="margin-top:6px">${d.dorm}dorm · ${d.area}m² · ${d.vagas} vaga(s) · ${esc(Q.builderName(d.builderId))}</div>
+          <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">${(d.caract||[]).slice(0,3).map(c=>`<span class="chip" style="height:22px;font-size:11px">${esc(c)}</span>`).join('')}</div>
+        </div></div>`).join('')
+      :emptyState('building','Nenhum empreendimento','Cadastre o primeiro imóvel do catálogo.')}
+    </div></div>`;
+  const dq=document.getElementById('dq');
+  dq.oninput=e=>{st.q=e.target.value;clearTimeout(dq._t);dq._t=setTimeout(()=>{V.developments();document.getElementById('dq').focus();},180);};
+};
+
+V.developmentDetail=(id)=>{
+  const d=db.get('developments',id); if(!d){go('/developments');return;}
+  view().innerHTML=`<div class="page">
+    <button class="btn ghost sm" onclick="go('/developments')" style="margin-bottom:14px">${icon('back')} Empreendimentos</button>
+    <div class="dev-hero">${d.photos&&d.photos[0]?`<img src="${esc(d.photos[0])}">`:''}
+      <div class="ov"><div class="small">${esc(d.status||'')}</div><b style="font-size:26px;display:block">${esc(d.name)}</b>
+      <div>${esc(d.city)} · ${esc(d.district||'')}</div></div></div>
+    <div class="page-head" style="margin-top:16px"><div><h1>${brl(d.price)}</h1>
+      <p>${esc(Q.builderName(d.builderId))} · entrega ${esc(d.delivery||'—')}</p></div>
+      <div style="display:flex;gap:8px"><button class="btn sm" onclick="editDev('${d.id}')">${icon('edit')} Editar</button>
+      <button class="btn sm danger" onclick="delDev('${d.id}')">${icon('trash')}</button></div></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
+      ${[['Área',d.area+' m²'],['Dormitórios',d.dorm],['Suítes',d.suites||0],['Vagas',d.vagas],['Tipo',d.type]]
+        .map(([l,v])=>`<div class="card pad"><div class="lbl muted small">${l}</div><div style="font-size:19px;font-weight:700;margin-top:4px">${esc(v)}</div></div>`).join('')}
+    </div>
+    <div class="card pad" style="margin-top:16px"><div class="sec-title">Descrição</div>
+      <p style="line-height:1.7">${esc(d.desc||'—')}</p>
+      <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">${(d.caract||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div></div>
+    <div class="card pad" style="margin-top:16px"><div class="sec-title">${icon('pin')} Localização</div>
+      <p>${esc(d.map||'—')}</p>
+      ${d.map?`<a class="btn sm" style="margin-top:10px" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(d.map)}">${icon('pin')} Ver no mapa</a>`:''}</div>
+    <div class="card pad" style="margin-top:16px"><div class="sec-title">${icon('docs')} Fotos, vídeos e plantas</div>
+      <div class="ph-grid">${(d.photos||[]).map((p,i)=>`<div class="ph"><img src="${esc(p)}"><button class="rm" onclick="rmPhoto('${d.id}',${i})">${icon('x')}</button></div>`).join('')}
+        <button class="ph" style="display:grid;place-items:center;border:2px dashed var(--line);background:none" onclick="addPhoto('${d.id}')">
+          <div style="text-align:center;color:var(--text-3)">${icon('plus')}<div class="small">Adicionar mídia (URL)</div></div></button></div></div>
+  </div>`;
+};
+
+/* ----- Agenda ----- */
+V.agenda=()=>{
+  const st=state.agenda||(state.agenda={cursor:new Date()});
+  const cur=new Date(st.cursor); cur.setDate(1);
+  const y=cur.getFullYear(),m=cur.getMonth();
+  const first=new Date(y,m,1).getDay(), dim=new Date(y,m+1,0).getDate();
+  const events=[];
+  db.all('visits').forEach(v=>events.push({when:v.when,txt:'Visita · '+Q.devName(v.developmentId),go:`/clients/${v.clientId}`}));
+  db.all('appointments').forEach(a=>events.push({when:a.when,txt:a.title,go:a.clientId?`/clients/${a.clientId}`:'/agenda'}));
+  db.all('reminders').filter(r=>!r.done).forEach(r=>events.push({when:r.when,txt:'🔔 '+r.title,go:'/agenda'}));
+  const cells=[];
+  for(let i=0;i<first;i++)cells.push({out:true,date:new Date(y,m,i-first+1)});
+  for(let d=1;d<=dim;d++)cells.push({out:false,date:new Date(y,m,d)});
+  while(cells.length%7)cells.push({out:true,date:new Date(y,m,dim+ (cells.length%7))});
+  const dayEvents=events.filter(e=>sameDay(e.when,today())).sort((a,b)=>new Date(a.when)-new Date(b.when));
+  view().innerHTML=`<div class="page">
+    <div class="page-head"><div><h1>Agenda</h1><p>Visitas, compromissos e lembretes</p></div>
+      <button class="btn primary" onclick="editAppt()">${icon('plus')} Novo compromisso</button></div>
+    <div class="grid" style="grid-template-columns:1fr 320px">
+      <div class="card pad">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <button class="icon-btn" onclick="calMove(-1)">${icon('back')}</button>
+          <b style="font-size:17px;flex:1;text-align:center">${cur.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</b>
+          <button class="icon-btn" onclick="calMove(1)" style="transform:rotate(180deg)">${icon('back')}</button></div>
+        <div class="cal">${['D','S','T','Q','Q','S','S'].map(d=>`<div class="dow">${d}</div>`).join('')}
+          ${cells.map(c=>{const evs=events.filter(e=>sameDay(e.when,c.date));
+            return `<div class="cell ${c.out?'out':''} ${sameDay(c.date,today())?'today':''}" onclick="calDay('${iso(c.date)}')">
+              <div class="d">${c.date.getDate()}</div>${evs.slice(0,2).map(e=>`<div class="ev">${esc(e.txt)}</div>`).join('')}
+              ${evs.length>2?`<div class="ev">+${evs.length-2}</div>`:''}</div>`;}).join('')}</div>
+      </div>
+      <div class="card pad"><div class="sec-title">${icon('calendar')} Hoje</div>
+        ${dayEvents.length?dayEvents.map(e=>`<div class="list-row click" onclick="go('${e.go}')" style="cursor:pointer">
+          <div class="tag">${new Date(e.when).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>
+          <div class="rt"><b>${esc(e.txt)}</b></div></div>`).join(''):emptyMini('Nada para hoje')}
+        <div class="sec-title" style="margin-top:20px">${icon('bell')} Lembretes</div>
+        ${Q.pending().length?Q.pending().map(r=>rowReminder(r)).join(''):emptyMini('Sem lembretes')}
+        <button class="btn sm" style="margin-top:10px" onclick="editReminder()">${icon('plus')} Novo lembrete</button>
+      </div>
+    </div></div>`;
+};
+window.calMove=(d)=>{const c=new Date(state.agenda.cursor);c.setMonth(c.getMonth()+d);state.agenda.cursor=c;V.agenda();};
+window.calDay=(d)=>{editAppt(null,d);};
+
+/* ----- Simulador ----- */
+V.simulator=()=>{
+  const s=state.sim||(state.sim={price:640000,down:60000,months:db.data.settings.prazoPadrao,
+    annual:db.data.settings.taxaAnual,income:8500,system:'PRICE',clientId:null});
+  const r=Sim.run(s);
+  const compat=db.all('developments').filter(d=>d.price<=(s.price*1.05)).sort((a,b)=>Math.abs(a.price-s.price)-Math.abs(b.price-s.price)).slice(0,4);
+  view().innerHTML=`<div class="page">
+    <div class="page-head"><div><h1>Simulador financeiro</h1><p>Estimativas de financiamento imobiliário</p></div></div>
+    <div class="grid" style="grid-template-columns:380px 1fr">
+      <div class="card pad">
+        <div class="field"><label>Valor do imóvel</label><input class="inp" id="s-price" value="${brl(s.price)}"></div>
+        <div class="row2"><div class="field"><label>Entrada</label><input class="inp" id="s-down" value="${brl(s.down)}"></div>
+          <div class="field"><label>Prazo (meses)</label><input class="inp" id="s-months" value="${s.months}"></div></div>
+        <div class="row2"><div class="field"><label>Taxa (% a.a.)</label><input class="inp" id="s-annual" value="${String(s.annual).replace('.',',')}"></div>
+          <div class="field"><label>Renda mensal</label><input class="inp" id="s-income" value="${brl(s.income)}"></div></div>
+        <div class="field"><label>Sistema de amortização</label>
+          <div class="seg"><button class="${s.system==='PRICE'?'on':''}" onclick="setSim('system','PRICE')">PRICE</button>
+            <button class="${s.system==='SAC'?'on':''}" onclick="setSim('system','SAC')">SAC</button></div></div>
+        <button class="btn primary" style="width:100%" onclick="runSim()">${icon('calc')} Calcular</button>
+      </div>
+      <div>
+        ${s.down>=s.price?`<div class="card pad" style="margin-bottom:14px;background:rgba(239,68,68,.1);border:1px solid var(--quente)">
+          <b style="color:var(--quente)">⚠ Entrada maior ou igual ao valor do imóvel</b><div class="small muted" style="margin-top:2px">Não há financiamento a calcular nesse cenário — revise os valores.</div></div>`:''}
+        ${s.income<=0?`<div class="card pad" style="margin-bottom:14px;background:rgba(245,158,11,.12);border:1px solid var(--morno)">
+          <b style="color:var(--morno)">⚠ Renda mensal não informada</b><div class="small muted" style="margin-top:2px">O comprometimento de renda e o valor máximo recomendado não podem ser calculados sem a renda.</div></div>`:''}
+        ${s.months<=0?`<div class="card pad" style="margin-bottom:14px;background:rgba(245,158,11,.12);border:1px solid var(--morno)">
+          <b style="color:var(--morno)">⚠ Prazo inválido</b><div class="small muted" style="margin-top:2px">Informe um prazo em meses maior que zero.</div></div>`:''}
+        <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
+          ${simCard('Financiado',brl(r.financed))}
+          ${simCard(s.system==='SAC'?'1ª parcela':'Parcela',brl(r.parcela))}
+          ${simCard('Comprometimento',r.commit.toFixed(1)+'%',r.commit>30?'quente':(r.commit>25?'morno':'ok'))}
+          ${simCard('ITBI ('+db.data.settings.itbi+'%)',brl(r.itbi))}
+          ${simCard('Registro ('+db.data.settings.registro+'%)',brl(r.registro))}
+          ${simCard(s.system==='SAC'?'Última parcela':'Total inicial',s.system==='SAC'?brl(r.last):brl(r.itbi+r.registro+r.down))}
+        </div>
+        <div class="card pad" style="margin-top:16px;background:var(--accent-soft);border:none">
+          <div style="display:flex;align-items:center;gap:12px">${icon('target')}
+          <div><div class="small muted">Valor máximo recomendado (parcela até 30% da renda)</div>
+          <div style="font-size:24px;font-weight:750">${brl(r.maxTotal)}</div></div></div></div>
+        <p class="small muted" style="margin:14px 2px">Valores são estimativas e não representam aprovação de crédito. Taxas, ITBI e custos variam por banco e município.</p>
+        <div class="card pad"><div class="sec-title">${icon('building')} Imóveis compatíveis</div>
+          ${compat.length?compat.map(d=>`<div class="list-row click" onclick="go('/developments/${d.id}')" style="cursor:pointer">
+            <div class="rt"><b>${esc(d.name)}</b><span>${esc(d.city)} · ${d.dorm}dorm</span></div><b>${brl(d.price)}</b></div>`).join('')
+            :emptyMini('Nenhum imóvel próximo desse valor')}</div>
+      </div>
+    </div></div>`;
+};
+function simCard(l,v,tone){return `<div class="card pad"><div class="lbl muted small">${l}</div>
+  <div style="font-size:20px;font-weight:750;margin-top:4px;color:${tone==='quente'?'var(--quente)':tone==='morno'?'var(--morno)':tone==='ok'?'var(--ok)':'var(--text)'}">${v}</div></div>`;}
+window.setSim=(k,v)=>{state.sim[k]=v;V.simulator();};
+window.runSim=()=>{const s=state.sim;
+  s.price=Math.max(0,parseNum(document.getElementById('s-price').value));
+  s.down=Math.max(0,parseNum(document.getElementById('s-down').value));
+  s.months=Math.max(0,parseInt(document.getElementById('s-months').value)||0);
+  s.annual=Math.max(0,parseNum(document.getElementById('s-annual').value));
+  s.income=Math.max(0,parseNum(document.getElementById('s-income').value));
+  if(s.clientId){const c=db.get('clients',s.clientId);if(c){db.insert('simulations',{clientId:c.id,price:s.price,down:s.down,months:s.months,parcela:Sim.run(s).parcela});}}
+  V.simulator();UI.toast('Simulação calculada','ok');};
+window.simulateFor=(cid)=>{const c=db.get('clients',cid);
+  state.sim={price:c.budgetMax||640000,down:c.down||0,months:db.data.settings.prazoPadrao,
+    annual:db.data.settings.taxaAnual,income:c.income||0,system:'PRICE',clientId:cid};
+  go('/simulator');};
+
+/* ----- Comparador ----- */
+V.comparator=()=>{
+  const sel=state.compare||(state.compare=[]);
+  const devs=db.all('developments');
+  const chosen=sel.map(id=>db.get('developments',id)).filter(Boolean);
+  const attrs=[['Preço',d=>brl(d.price)],['Área',d=>d.area+' m²'],['Dormitórios',d=>d.dorm],
+    ['Suítes',d=>d.suites||0],['Vagas',d=>d.vagas],['Entrega',d=>d.delivery||'—'],
+    ['Construtora',d=>Q.builderName(d.builderId)],['Cidade',d=>d.city],
+    ['Características',d=>(d.caract||[]).join(', ')||'—']];
+  view().innerHTML=`<div class="page">
+    <button class="btn ghost sm" onclick="go('/developments')" style="margin-bottom:14px">${icon('back')} Empreendimentos</button>
+    <div class="page-head"><div><h1>Comparador</h1><p>Selecione até 3 empreendimentos</p></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+      ${devs.map(d=>`<button class="chip ${sel.includes(d.id)?'sel':''}" onclick="toggleCompare('${d.id}')">${esc(d.name)}</button>`).join('')}
+    </div>
+    ${chosen.length?`<div class="card" style="overflow-x:auto"><table class="tbl">
+      <thead><tr><th>Atributo</th>${chosen.map(d=>`<th>${esc(d.name)}</th>`).join('')}</tr></thead>
+      <tbody>${attrs.map(([l,fn])=>`<tr><td><b>${l}</b></td>${chosen.map(d=>`<td>${esc(fn(d))}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>`:emptyState('compare','Nada selecionado','Escolha empreendimentos acima para comparar lado a lado.')}
+  </div>`;
+};
+window.toggleCompare=(id)=>{const s=state.compare;const i=s.indexOf(id);
+  if(i>=0)s.splice(i,1);else{if(s.length>=3){UI.toast('Máximo de 3 empreendimentos','warn');return;}s.push(id);}
+  V.comparator();};
+
+/* ----- Documentos ----- */
+V.documents=()=>{
+  const docs=db.all('documents');
+  const byClient={};
+  docs.forEach(d=>{(byClient[d.clientId]=byClient[d.clientId]||[]).push(d);});
+  view().innerHTML=`<div class="page">
+    <div class="page-head"><div><h1>Documentos</h1><p>${docs.length} arquivos organizados por cliente</p></div>
+      <button class="btn primary" onclick="addDoc()">${icon('plus')} Anexar documento</button></div>
+    ${Object.keys(byClient).length?Object.keys(byClient).map(cid=>{const c=db.get('clients',cid);
+      return `<div class="card pad" style="margin-bottom:14px"><div class="sec-title">${icon('users')} ${esc(c?c.name:'Sem cliente')}</div>
+        ${byClient[cid].map(d=>`<div class="list-row"><div class="kpi"><div class="ic" style="width:32px;height:32px">${icon('docs')}</div></div>
+          <div class="rt"><b>${esc(d.name)}</b><span>${esc(d.type||'documento')}</span></div>
+          ${d.url?`<a class="btn sm" href="${esc(d.url)}" target="_blank">Abrir</a>`:''}
+          <button class="icon-btn" onclick="delDoc('${d.id}')">${icon('trash')}</button></div>`).join('')}</div>`;}).join('')
+      :emptyState('docs','Nenhum documento','Anexe contratos, PDFs, fotos e plantas por cliente.')}
+  </div>`;
+};
+
+/* ----- Busca ----- */
+V.search=(q)=>{
+  q=q||'';
+  const res=smartSearch(q);
+  view().innerHTML=`<div class="page">
+    <div class="page-head"><div><h1>Busca inteligente</h1><p>Encontre qualquer coisa em linguagem natural</p></div></div>
+    <div class="searchbar" style="max-width:100%;height:48px;color:var(--text);margin-bottom:8px">
+      <span>${icon('search')}</span>
+      <input id="sq" class="inp" style="border:none;background:none;height:auto;padding:0;font-size:16px" placeholder="Ex.: apartamento até 700 mil, cliente João, varanda, visitas hoje" value="${esc(q)}"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px">
+      ${['clientes quentes','apartamento até 700 mil','varanda','pet friendly','Santo André','visitas hoje','investidor']
+        .map(e=>`<button class="chip" onclick="doSearch('${e}')">${e}</button>`).join('')}</div>
+    ${res.interp?`<p class="small muted" style="margin-bottom:12px">${res.interp}</p>`:''}
+    ${res.clients.length?`<div class="card pad" style="margin-bottom:14px"><div class="sec-title">${icon('users')} Clientes (${res.clients.length})</div>
+      ${res.clients.map(c=>rowClient(c)).join('')}</div>`:''}
+    ${res.devs.length?`<div class="card pad" style="margin-bottom:14px"><div class="sec-title">${icon('building')} Empreendimentos (${res.devs.length})</div>
+      ${res.devs.map(d=>`<div class="list-row click" onclick="go('/developments/${d.id}')" style="cursor:pointer">
+        <div class="rt"><b>${esc(d.name)}</b><span>${esc(d.city)} · ${d.dorm}dorm · ${(d.caract||[]).join(', ')}</span></div><b>${brl(d.price)}</b></div>`).join('')}</div>`:''}
+    ${res.visits.length?`<div class="card pad" style="margin-bottom:14px"><div class="sec-title">${icon('calendar')} Visitas (${res.visits.length})</div>
+      ${res.visits.map(v=>`<div class="list-row click" onclick="go('/clients/${v.clientId}')" style="cursor:pointer">
+        <div class="tag">${fmtDateTime(v.when)}</div><div class="rt"><b>${esc(Q.clientName(v.clientId))} · ${esc(Q.devName(v.developmentId))}</b><span>${esc(v.status)}</span></div></div>`).join('')}</div>`:''}
+    ${(!res.clients.length&&!res.devs.length&&!res.visits.length&&q)?emptyState('search','Nada encontrado','Tente outros termos ou use os exemplos acima.'):''}
+  </div>`;
+  const sq=document.getElementById('sq');
+  sq.focus(); sq.oninput=e=>{clearTimeout(sq._t);sq._t=setTimeout(()=>doSearch(e.target.value),200);};
+  sq.onkeydown=e=>{if(e.key==='Enter')doSearch(e.target.value);};
+};
+window.doSearch=(q)=>{go('/search?q='+encodeURIComponent(q));};
+
+function smartSearch(q){
+  const out={clients:[],devs:[],visits:[],interp:''};
+  if(!q.trim())return out;
+  const n=fixText(q);
+  const toVal=(numStr,unit)=>parseNum(numStr)*((unit.startsWith('mi')&&unit!=='mil')?1000000:1000);
+  // preço "entre X e Y mil/mi"
+  const rangeMatch=n.match(/entre\s*([\d.,]+)\s*(mil|mi|milh)?\s*e\s*([\d.,]+)\s*(mil|mi|milh)/);
+  let maxPrice=null,minPrice=null;
+  if(rangeMatch){
+    minPrice=toVal(rangeMatch[1],rangeMatch[2]||rangeMatch[4]);
+    maxPrice=toVal(rangeMatch[3],rangeMatch[4]);
+    out.interp=`Filtrando imóveis entre ${brl(minPrice)} e ${brl(maxPrice)}.`;
+  } else {
+    // preço "até X mil/mi" ou "a partir de X mil/mi"
+    const minOnly=n.match(/(?:a partir de|acima de|desde)\s*([\d.,]+)\s*(mil|mi|milh)/);
+    const priceMatch=n.match(/at[eé]?\s*([\d.,]+)\s*(mil|mi|milh)/)||n.match(/([\d.,]+)\s*(mil|mi|milh)/);
+    if(minOnly){minPrice=toVal(minOnly[1],minOnly[2]);out.interp=`Filtrando imóveis a partir de ${brl(minPrice)}.`;}
+    else if(priceMatch){maxPrice=toVal(priceMatch[1],priceMatch[2]);out.interp=`Filtrando imóveis até ${brl(maxPrice)}.`;}
+  }
+  if(/visita.*amanha|amanha.*visita/.test(n)){out.visits=Q.tomorrowVisits();out.interp='Visitas de amanhã.';return out;}
+  if(/visita.*(esta semana|essa semana|semana)|semana.*visita/.test(n)){out.visits=Q.weekVisits();out.interp='Visitas desta semana.';return out;}
+  if(/visita.*hoje|hoje.*visita/.test(n)){out.visits=Q.todayVisits();out.interp='Visitas de hoje.';return out;}
+  if(/quente/.test(n)){out.clients=Q.hotClients();out.interp='Clientes com temperatura quente.';return out;}
+  if(/investidor|investimento/.test(n)){out.clients=db.all('clients').filter(c=>c.goal==='investimento');out.interp='Clientes investidores.';return out;}
+  // clientes
+  out.clients=db.all('clients').filter(c=>norm(c.name).includes(n)||norm(c.city).includes(n)||(c.caract||[]).some(x=>norm(x).includes(n)));
+  // empreendimentos
+  out.devs=db.all('developments').filter(d=>{
+    let ok = norm(d.name).includes(n)||norm(d.city).includes(n)||norm(d.district).includes(n)||norm(d.desc).includes(n)||(d.caract||[]).some(x=>norm(x).includes(n));
+    if(maxPrice!=null||minPrice!=null){ok = (maxPrice==null||d.price<=maxPrice)&&(minPrice==null||d.price>=minPrice); }
+    return ok;
+  });
+  // se termo é característica, também filtra clientes que a desejam
+  CARACT.forEach(car=>{if(n.includes(norm(car))){out.devs=db.all('developments').filter(d=>(d.caract||[]).includes(car));
+    out.interp=`Imóveis com "${car}".`;}});
+  return out;
+}
+
+/* ----- Configurações ----- */
+V.settings=()=>{
+  const s=db.data.settings,p=db.data.profile;
+  view().innerHTML=`<div class="page">
+    <div class="page-head"><div><h1>Configurações</h1><p>Perfil, parâmetros e backup</p></div></div>
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      <div class="card pad"><div class="sec-title">Perfil</div>
+        <div class="field"><label>Nome</label><input class="inp" id="p-name" value="${esc(p.name)}"></div>
+        <div class="field"><label>Equipe / imobiliária</label><input class="inp" id="p-role" value="${esc(p.role)}"></div>
+        <button class="btn primary sm" onclick="saveProfile()">${icon('check')} Salvar perfil</button></div>
+      <div class="card pad"><div class="sec-title">Parâmetros do simulador</div>
+        <div class="row2"><div class="field"><label>ITBI (%)</label><input class="inp" id="c-itbi" value="${String(s.itbi).replace('.',',')}"></div>
+          <div class="field"><label>Registro (%)</label><input class="inp" id="c-reg" value="${String(s.registro).replace('.',',')}"></div></div>
+        <div class="row2"><div class="field"><label>Taxa padrão (% a.a.)</label><input class="inp" id="c-taxa" value="${String(s.taxaAnual).replace('.',',')}"></div>
+          <div class="field"><label>Prazo padrão (meses)</label><input class="inp" id="c-prazo" value="${s.prazoPadrao}"></div></div>
+        <button class="btn primary sm" onclick="saveParams()">${icon('check')} Salvar parâmetros</button></div>
+    </div>
+    <div class="card pad" style="margin-top:16px"><div class="sec-title">${icon('down')} Backup dos dados</div>
+      <p class="small muted" style="margin-bottom:10px">Todos os dados ficam salvos apenas neste navegador. Faça backup regularmente.</p>
+      <div style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:11px;margin-bottom:12px;
+        background:${!db.store.ok?'rgba(245,158,11,.14)':(s.lastBackup?'var(--line-2)':'rgba(245,158,11,.14)')}">
+        ${icon(db.store.ok?'check':'bell')}
+        <span class="small">${!db.store.ok
+          ? 'Modo temporário: este ambiente não persiste dados. Baixe o arquivo e abra no seu navegador/celular.'
+          : (s.lastBackup ? 'Último backup: '+fmtFull(s.lastBackup)+' às '+new Date(s.lastBackup).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+                          : 'Você ainda não exportou nenhum backup.')}</span></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="exportBackup()">${icon('down')} Exportar backup (.json)</button>
+        <button class="btn" onclick="importBackup()">${icon('up')} Importar backup</button>
+        <button class="btn danger" onclick="clearDB()">${icon('trash')} Limpar banco</button>
+      </div></div>
+    <div class="card pad" style="margin-top:16px"><div class="sec-title">Aparência</div>
+      <div class="seg"><button class="${s.theme==='light'?'on':''}" onclick="setTheme('light')">${icon('sun')} Claro</button>
+        <button class="${s.theme==='dark'?'on':''}" onclick="setTheme('dark')">${icon('moon')} Escuro</button></div></div>
+    <p class="small muted" style="margin-top:20px;text-align:center">VISIT AI · sistema local · ${db.all('clients').length} clientes · ${db.all('developments').length} imóveis</p>
+  </div>`;
+};
+
+/* =================================================================== */
+/* ---------- Ações (window scope p/ onclick) ---------- */
+window.go = (path)=>{ location.hash = '#'+path; };
+window.doneReminder=(id)=>{db.update('reminders',id,{done:true});UI.toast('Lembrete concluído','ok');router.render();};
+window.cycleTemp=(id)=>{const c=db.get('clients',id);const order=['frio','morno','quente'];
+  const next=order[(order.indexOf(c.temp)+1)%3];db.update('clients',id,{temp:next});
+  db.activity('client',id,'temp','Temperatura: '+next);UI.toast('Temperatura: '+cap(next),'info');router.render();};
+window.setStage=(id,stage)=>{const c=db.get('clients',id);if(c.stage===stage)return;
+  db.update('clients',id,{stage});db.activity('client',id,'stage','Avançou para '+stage);
+  UI.toast('Jornada: '+stage,'ok');V.clientDetail(id);};
+window.addNote=(id)=>{const t=document.getElementById('new-note').value.trim();if(!t)return;
+  db.insert('notes',{ownerType:'client',ownerId:id,text:t});db.activity('client',id,'note','Observação adicionada');
+  db.update('clients',id,{});UI.toast('Observação salva','ok');V.clientDetail(id);};
+
+function clientForm(c){c=c||{};
+  return `<div class="row2"><div class="field"><label>Nome*</label><input class="inp" id="f-name" value="${esc(c.name||'')}"></div>
+    <div class="field"><label>Telefone / WhatsApp</label><input class="inp" id="f-phone" value="${esc(c.phone||'')}"></div></div>
+    <div class="field"><label>E-mail</label><input class="inp" id="f-email" value="${esc(c.email||'')}"></div>
+    <div class="row3"><div class="field"><label>Temperatura</label><select class="inp" id="f-temp">
+      ${['frio','morno','quente'].map(t=>`<option ${c.temp===t?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label>Objetivo</label><select class="inp" id="f-goal">
+        ${['moradia','investimento'].map(g=>`<option ${c.goal===g?'selected':''}>${g}</option>`).join('')}</select></div>
+      <div class="field"><label>Etapa</label><select class="inp" id="f-stage">
+        ${STAGES.map(s=>`<option ${c.stage===s?'selected':''}>${s}</option>`).join('')}</select></div></div>
+    <div class="row2"><div class="field"><label>Cidade</label><input class="inp" id="f-city" value="${esc(c.city||'')}"></div>
+      <div class="field"><label>Bairro</label><input class="inp" id="f-district" value="${esc(c.district||'')}"></div></div>
+    <div class="row2"><div class="field"><label>Tipo de imóvel</label><input class="inp" id="f-ptype" value="${esc(c.propType||'Apartamento')}"></div>
+      <div class="field"><label>Orçamento máx.</label><input class="inp" id="f-budget" value="${c.budgetMax?brl(c.budgetMax):''}"></div></div>
+    <div class="row3"><div class="field"><label>Renda</label><input class="inp" id="f-income" value="${c.income?brl(c.income):''}"></div>
+      <div class="field"><label>Entrada</label><input class="inp" id="f-down" value="${c.down?brl(c.down):''}"></div>
+      <div class="field"><label>FGTS</label><input class="inp" id="f-fgts" value="${c.fgts?brl(c.fgts):''}"></div></div>
+    <div class="field"><label>Características desejadas</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="f-caract">
+        ${CARACT.map(x=>`<button type="button" class="chip ${(c.caract||[]).includes(x)?'sel':''}" data-c="${x}" onclick="this.classList.toggle('sel')">${x}</button>`).join('')}</div></div>
+    <div class="field"><label>Observação inicial</label><textarea class="inp" id="f-note">${esc(c.note||'')}</textarea></div>`;
+}
+window.editClient=(id)=>{const c=id?db.get('clients',id):null;
+  UI.modal(id?'Editar cliente':'Novo cliente',clientForm(c),
+    `<button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="save-c">${icon('check')} Salvar</button>`,true);
+  document.getElementById('save-c').onclick=()=>{
+    const name=document.getElementById('f-name').value.trim();
+    if(!name){UI.toast('Informe o nome','warn');return;}
+    const caract=[...document.querySelectorAll('#f-caract .chip.sel')].map(b=>b.dataset.c);
+    const obj={name,phone:document.getElementById('f-phone').value,email:document.getElementById('f-email').value,
+      temp:document.getElementById('f-temp').value,goal:document.getElementById('f-goal').value,stage:document.getElementById('f-stage').value,
+      city:document.getElementById('f-city').value,district:document.getElementById('f-district').value,propType:document.getElementById('f-ptype').value,
+      budgetMax:parseNum(document.getElementById('f-budget').value),income:parseNum(document.getElementById('f-income').value),
+      down:parseNum(document.getElementById('f-down').value),fgts:parseNum(document.getElementById('f-fgts').value),
+      financing:true,caract,note:document.getElementById('f-note').value};
+    if(id){db.update('clients',id,obj);UI.toast('Cliente atualizado','ok');}
+    else{const nc=db.insert('clients',obj);db.activity('client',nc.id,'create','Cliente cadastrado');UI.toast('Cliente cadastrado','ok');id=nc.id;}
+    UI.closeModal();router.render();
+  };
+};
+
+function devForm(d){d=d||{};const builders=db.all('builders');
+  return `<div class="row2"><div class="field"><label>Nome*</label><input class="inp" id="d-name" value="${esc(d.name||'')}"></div>
+    <div class="field"><label>Construtora</label><select class="inp" id="d-builder">
+      ${builders.map(b=>`<option value="${b.id}" ${d.builderId===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></div></div>
+    <div class="row3"><div class="field"><label>Cidade</label><input class="inp" id="d-city" value="${esc(d.city||'')}"></div>
+      <div class="field"><label>Bairro</label><input class="inp" id="d-district" value="${esc(d.district||'')}"></div>
+      <div class="field"><label>Tipo</label><input class="inp" id="d-type" value="${esc(d.type||'Apartamento')}"></div></div>
+    <div class="row3"><div class="field"><label>Preço</label><input class="inp" id="d-price" value="${d.price?brl(d.price):''}"></div>
+      <div class="field"><label>Área (m²)</label><input class="inp" id="d-area" value="${d.area||''}"></div>
+      <div class="field"><label>Status</label><input class="inp" id="d-status" value="${esc(d.status||'Lançamento')}"></div></div>
+    <div class="row3"><div class="field"><label>Dormitórios</label><input class="inp" id="d-dorm" value="${d.dorm||''}"></div>
+      <div class="field"><label>Suítes</label><input class="inp" id="d-suites" value="${d.suites||0}"></div>
+      <div class="field"><label>Vagas</label><input class="inp" id="d-vagas" value="${d.vagas||''}"></div></div>
+    <div class="row2"><div class="field"><label>Entrega</label><input class="inp" id="d-delivery" value="${esc(d.delivery||'')}"></div>
+      <div class="field"><label>Endereço (mapa)</label><input class="inp" id="d-map" value="${esc(d.map||'')}"></div></div>
+    <div class="field"><label>Descrição</label><textarea class="inp" id="d-desc">${esc(d.desc||'')}</textarea></div>
+    <div class="field"><label>Características</label><div style="display:flex;gap:6px;flex-wrap:wrap" id="d-caract">
+      ${CARACT.map(x=>`<button type="button" class="chip ${(d.caract||[]).includes(x)?'sel':''}" data-c="${x}" onclick="this.classList.toggle('sel')">${x}</button>`).join('')}</div></div>`;
+}
+window.editDev=(id)=>{const d=id?db.get('developments',id):null;
+  UI.modal(id?'Editar empreendimento':'Novo empreendimento',devForm(d),
+    `<button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="save-d">${icon('check')} Salvar</button>`,true);
+  document.getElementById('save-d').onclick=()=>{
+    const name=document.getElementById('d-name').value.trim();if(!name){UI.toast('Informe o nome','warn');return;}
+    const caract=[...document.querySelectorAll('#d-caract .chip.sel')].map(b=>b.dataset.c);
+    const obj={name,builderId:document.getElementById('d-builder').value,city:document.getElementById('d-city').value,
+      district:document.getElementById('d-district').value,type:document.getElementById('d-type').value,
+      price:parseNum(document.getElementById('d-price').value),area:parseNum(document.getElementById('d-area').value),
+      status:document.getElementById('d-status').value,dorm:parseInt(document.getElementById('d-dorm').value)||0,
+      suites:parseInt(document.getElementById('d-suites').value)||0,vagas:parseInt(document.getElementById('d-vagas').value)||0,
+      delivery:document.getElementById('d-delivery').value,map:document.getElementById('d-map').value,
+      desc:document.getElementById('d-desc').value,caract};
+    if(id){db.update('developments',id,obj);UI.toast('Empreendimento atualizado','ok');}
+    else{obj.photos=[];db.insert('developments',obj);UI.toast('Empreendimento cadastrado','ok');}
+    UI.closeModal();router.render();
+  };
+};
+window.delDev=(id)=>UI.confirm('Excluir este empreendimento?',()=>{
+  const d=db.get('developments',id);db.remove('developments',id);
+  UI.toast('Empreendimento excluído','ok',{label:'Desfazer',onClick:()=>{db.restore('developments',id);router.render();}});
+  go('/developments');},true);
+window.addPhoto=(id)=>{UI.modal('Adicionar mídia',
+  `<div class="field"><label>URL da foto, vídeo ou planta</label><input class="inp" id="ph-url" placeholder="https://…"></div>
+   <p class="small muted">Cole o link de uma imagem. Funciona offline se você usar imagens já salvas localmente (file://) ou em cache.</p>`,
+  `<button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="ph-ok">Adicionar</button>`);
+  document.getElementById('ph-ok').onclick=()=>{const u=document.getElementById('ph-url').value.trim();if(!u)return;
+    const d=db.get('developments',id);d.photos=d.photos||[];d.photos.push(u);db.save();UI.closeModal();V.developmentDetail(id);UI.toast('Mídia adicionada','ok');};};
+window.rmPhoto=(id,i)=>{const d=db.get('developments',id);d.photos.splice(i,1);db.save();V.developmentDetail(id);};
+
+window.editVisit=(id,clientId)=>{const v=id?db.get('visits',id):{};const devs=db.all('developments');const clients=db.all('clients');
+  UI.modal(id?'Editar visita':'Agendar visita',
+    `<div class="field"><label>Cliente</label><select class="inp" id="v-client">
+      ${clients.map(c=>`<option value="${c.id}" ${(clientId||v.clientId)===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+     <div class="field"><label>Empreendimento</label><select class="inp" id="v-dev">
+      ${devs.map(d=>`<option value="${d.id}" ${v.developmentId===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>
+     <div class="field"><label>Data e hora</label><input class="inp" type="datetime-local" id="v-when" value="${v.when?toLocalInput(v.when):toLocalInput(iso(today()))}"></div>
+     <div class="field"><label>Resultado (se realizada)</label><input class="inp" id="v-result" value="${esc(v.result||'')}"></div>`,
+    `<button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="v-ok">Salvar</button>`);
+  document.getElementById('v-ok').onclick=()=>{
+    const obj={clientId:document.getElementById('v-client').value,developmentId:document.getElementById('v-dev').value,
+      when:new Date(document.getElementById('v-when').value).toISOString(),result:document.getElementById('v-result').value,
+      status:document.getElementById('v-result').value?'realizada':'agendada'};
+    if(id)db.update('visits',id,obj);else db.insert('visits',obj);
+    db.activity('client',obj.clientId,'visit','Visita '+(obj.status));
+    UI.closeModal();UI.toast('Visita salva','ok');router.render();};};
+
+window.editReminder=(id)=>{const r=id?db.get('reminders',id):{};const clients=db.all('clients');
+  UI.modal(id?'Editar lembrete':'Novo lembrete',
+    `<div class="field"><label>Título</label><input class="inp" id="r-title" value="${esc(r.title||'')}"></div>
+     <div class="field"><label>Quando</label><input class="inp" type="datetime-local" id="r-when" value="${r.when?toLocalInput(r.when):toLocalInput(iso(today()))}"></div>
+     <div class="field"><label>Cliente (opcional)</label><select class="inp" id="r-client"><option value="">—</option>
+      ${clients.map(c=>`<option value="${c.id}" ${r.clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`,
+    `<button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="r-ok">Salvar</button>`);
+  document.getElementById('r-ok').onclick=()=>{const t=document.getElementById('r-title').value.trim();if(!t){UI.toast('Informe o título','warn');return;}
+    const obj={title:t,when:new Date(document.getElementById('r-when').value).toISOString(),clientId:document.getElementById('r-client').value||null,done:false};
+    if(id)db.update('reminders',id,obj);else db.insert('reminders',obj);
+    scheduleAlarm(obj);UI.closeModal();UI.toast('Lembrete salvo','ok');router.render();};};
+
+window.editAppt=(id,when)=>{const a=id?db.get('appointments',id):{};const clients=db.all('clients');
+  UI.modal(id?'Editar compromisso':'Novo compromisso',
+    `<div class="field"><label>Título</label><input class="inp" id="a-title" value="${esc(a.title||'')}"></div>
+     <div class="row2"><div class="field"><label>Tipo</label><select class="inp" id="a-type">
+       ${['compromisso','retorno','reunião','ligação'].map(t=>`<option ${a.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+       <div class="field"><label>Quando</label><input class="inp" type="datetime-local" id="a-when" value="${a.when?toLocalInput(a.when):toLocalInput(when||iso(today()))}"></div></div>
+     <div class="field"><label>Cliente (opcional)</label><select class="inp" id="a-client"><option value="">—</option>
+      ${clients.map(c=>`<option value="${c.id}" ${a.clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`,
+    `<button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="a-ok">Salvar</button>`);
+  document.getElementById('a-ok').onclick=()=>{const t=document.getElementById('a-title').value.trim();if(!t){UI.toast('Informe o título','warn');return;}
+    const obj={title:t,type:document.getElementById('a-type').value,when:new Date(document.getElementById('a-when').value).toISOString(),clientId:document.getElementById('a-client').value||null};
+    if(id)db.update('appointments',id,obj);else db.insert('appointments',obj);
+    UI.closeModal();UI.toast('Compromisso salvo','ok');router.render();};};
+
+window.addDoc=(clientId)=>{const clients=db.all('clients');
+  UI.modal('Anexar documento',
+    `<div class="field"><label>Cliente</label><select class="inp" id="doc-client">
+      ${clients.map(c=>`<option value="${c.id}" ${clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+     <div class="field"><label>Nome do documento</label><input class="inp" id="doc-name" placeholder="Ex.: RG, Contracheque, Contrato"></div>
+     <div class="field"><label>Tipo</label><select class="inp" id="doc-type">
+       ${['PDF','Foto','Vídeo','Planta','Contrato','Outro'].map(t=>`<option>${t}</option>`).join('')}</select></div>
+     <div class="field"><label>Link / URL (opcional)</label><input class="inp" id="doc-url" placeholder="https://…"></div>`,
+    `<button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="doc-ok">Anexar</button>`);
+  document.getElementById('doc-ok').onclick=()=>{const name=document.getElementById('doc-name').value.trim();if(!name){UI.toast('Informe o nome','warn');return;}
+    const cid=document.getElementById('doc-client').value;
+    db.insert('documents',{clientId:cid,name,type:document.getElementById('doc-type').value,url:document.getElementById('doc-url').value});
+    db.activity('client',cid,'doc','Documento anexado: '+name);UI.closeModal();UI.toast('Documento anexado','ok');router.render();};};
+window.delDoc=(id,clientId)=>{db.remove('documents',id);
+  UI.toast('Documento removido','ok',{label:'Desfazer',onClick:()=>{db.restore('documents',id);if(clientId)V.clientDetail(clientId);else V.documents();}});
+  if(clientId)V.clientDetail(clientId);else V.documents();};
+
+/* ---------- Perfil / parâmetros / tema / backup ---------- */
+window.saveProfile=()=>{db.data.profile.name=document.getElementById('p-name').value||'Corretor';
+  db.data.profile.role=document.getElementById('p-role').value;db.save();renderChrome();UI.toast('Perfil salvo','ok');};
+window.saveParams=()=>{const s=db.data.settings;s.itbi=parseNum(document.getElementById('c-itbi').value);
+  s.registro=parseNum(document.getElementById('c-reg').value);s.taxaAnual=parseNum(document.getElementById('c-taxa').value);
+  s.prazoPadrao=parseInt(document.getElementById('c-prazo').value)||360;db.save();UI.toast('Parâmetros salvos','ok');};
+window.setTheme=(t)=>{db.data.settings.theme=t;db.save();document.documentElement.setAttribute('data-theme',t);
+  document.getElementById('theme-btn').innerHTML=icon(t==='dark'?'sun':'moon');V.settings();};
+window.exportBackup=()=>{const blob=new Blob([JSON.stringify(db.data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='visitai-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  db.data.settings.lastBackup=iso(today());db.save();UI.toast('Backup exportado','ok');
+  if(document.querySelector('.page h1'))V.settings();};
+window.importBackup=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+  inp.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{try{const data=JSON.parse(r.result);if(!data.clients)throw 0;
+      // mescla defaults ausentes para compatibilidade entre versões
+      data.settings=Object.assign({theme:'light',itbi:2,registro:1,taxaAnual:11.5,prazoPadrao:360},data.settings||{});
+      data.profile=data.profile||{name:'Corretor',role:''};
+      db.data=data;db.save();applyTheme();renderChrome();router.render();UI.toast('Backup importado','ok');}
+      catch(err){UI.toast('Arquivo inválido','warn');}};r.readAsText(f);};inp.click();};
+window.clearDB=()=>{
+  UI.modal('Limpar banco de dados',
+    `<p style="font-size:15px;line-height:1.6">Isso apagará <b>todos os dados</b> deste navegador (clientes, imóveis, agenda e documentos) e restaurará os dados de exemplo.</p>
+     <p class="small muted" style="margin-top:10px">Recomendado exportar um backup antes. Esta ação não pode ser desfeita.</p>`,
+    `<button class="btn ghost" data-close>Cancelar</button>
+     <button class="btn" id="cd-exp">${icon('down')} Exportar antes</button>
+     <button class="btn danger" id="cd-go">${icon('trash')} Limpar tudo</button>`);
+  document.getElementById('cd-exp').onclick=()=>exportBackup();
+  document.getElementById('cd-go').onclick=()=>{UI.closeModal();
+    db.data=db.seed();db.save();applyTheme();renderChrome();go('/dashboard');UI.toast('Banco reiniciado','info');};
+};
+
+/* ---------- Alarmes locais ---------- */
+function scheduleAlarm(r){
+  const ms=new Date(r.when)-Date.now();
+  if(ms>0&&ms<86400000*2){setTimeout(()=>{UI.toast('🔔 '+r.title,'info');
+    if('Notification'in window&&Notification.permission==='granted')new Notification('VISIT AI',{body:r.title});},ms);}
+}
+function initAlarms(){ if('Notification'in window&&Notification.permission==='default'){try{Notification.requestPermission();}catch(e){}}
+  db.all('reminders').filter(r=>!r.done).forEach(scheduleAlarm); }
+
+/* =================================================================== */
+/* ---------- LUNA (assistente por regras, com camada de naturalidade) ---------- */
+const Luna = {
+  ctx:{lastClientId:null,lastDevId:null}, // memória curta p/ resolver "ele/ela/esse"
+  open(pref){ document.getElementById('luna').classList.add('on');
+    const i=document.getElementById('luna-input'); i.value=pref||''; i.focus();
+    if(!document.getElementById('luna-body').children.length){
+      const nome=(db.data.profile.name||'').split(' ')[0];
+      Luna.say(`${greeting()}${nome?', '+nome:''}! Sou a Luna, sua assistente por aqui. ${pick(['Posso buscar clientes e imóveis, ver pendências atrasadas, clientes parados, resumo do dia, abrir telas e criar cadastros.','Consigo puxar informações de clientes, imóveis, agenda e pendências rapidinho pra você.'])} O que você precisa?`);
+    }
+    Luna.hints(); if(pref)Luna.submit(); },
+  close(){ document.getElementById('luna').classList.remove('on'); },
+  hints(){ document.getElementById('luna-hint').innerHTML=
+    ['resumo do dia','clientes parados','pendências atrasadas','clientes quentes','apartamento até 700 mil','visitas amanhã','maior orçamento']
+    .map(h=>`<button class="chip" onclick="Luna.run('${h}')">${h}</button>`).join(''); },
+  say(html,facts,qa){ const b=document.getElementById('luna-body');
+    const d=document.createElement('div');d.className='luna-msg her';
+    d.innerHTML=html+(facts&&facts.length?`<div class="facts">${facts.map(f=>`<div class="fact" onclick="${f.go?`Luna.close();go('${f.go}')`:''}">${icon(f.ic||'route')}<div><b>${esc(f.title)}</b>${f.sub?`<div class="small muted">${esc(f.sub)}</div>`:''}</div></div>`).join('')}</div>`:'')
+      +(qa&&qa.length?`<div class="qa">${qa.map(q=>`<button class="chip" onclick="Luna.run('${q.replace(/'/g,"\\'")}')">${esc(q)}</button>`).join('')}</div>`:'');
+    b.appendChild(d);b.scrollTop=b.scrollHeight;
+    // guarda o 1º cliente/imóvel citado como contexto p/ perguntas de acompanhamento ("ele","essa visita"...)
+    if(facts&&facts.length&&facts[0].go){
+      const m=facts[0].go.match(/\/clients\/([^/]+)/); if(m)Luna.ctx.lastClientId=m[1];
+      const m2=facts[0].go.match(/\/developments\/([^/]+)/); if(m2)Luna.ctx.lastDevId=m2[1];
+    }
+  },
+  me(t){ const b=document.getElementById('luna-body');const d=document.createElement('div');
+    d.className='luna-msg me';d.textContent=t;b.appendChild(d);b.scrollTop=b.scrollHeight; },
+  typingOn(){ const b=document.getElementById('luna-body');
+    const d=document.createElement('div');d.className='luna-msg her typing';d.id='luna-typing';
+    d.innerHTML='<span></span><span></span><span></span>';b.appendChild(d);b.scrollTop=b.scrollHeight; },
+  typingOff(){ const el=document.getElementById('luna-typing'); if(el)el.remove(); },
+  run(t){ document.getElementById('luna-input').value=t; Luna.submit(); },
+  submit(){ const i=document.getElementById('luna-input');const t=i.value.trim();if(!t)return;
+    Luna.me(t);i.value='';
+    Luna.typingOn();
+    // atraso variável (proporcional ao tamanho da resposta a "pensar") deixa a conversa com ritmo humano
+    const delay=280+Math.min(700,t.length*12)+Math.random()*250;
+    setTimeout(()=>{ Luna.typingOff(); Luna.answer(t); },delay); },
+  answer(t){
+    const n=fixText(t);
+    // ---------- conversa social / small talk ----------
+    if(/^(oi+|ol[aá]|e a[ei]|opa|salve|fala)[\s!.]*$/.test(n)||/^(bom dia|boa tarde|boa noite)[\s!.,]*/.test(n)){
+      const nome=(db.data.profile.name||'').split(' ')[0];
+      Luna.say(pick([
+        `${greeting()}${nome?', '+nome:''}! Em que posso ajudar agora?`,
+        `Oi${nome?', '+nome:''}! Tudo certo por aqui. O que você precisa?`,
+        `${greeting()}! Posso buscar clientes, imóveis, ver sua agenda ou criar cadastros — me diz o que precisa.`
+      ]));return;}
+    if(/^(tudo bem|como (voce|vc) esta|beleza|de boa)/.test(n)){
+      Luna.say(pick(['Tudo certo por aqui, prontinha pra ajudar! E aí, o que você precisa?','Tudo tranquilo! Me conta o que você precisa que eu resolvo.']));return;}
+    if(/(quem (e|eh) voce|voce e (uma )?(ia|inteligencia artificial|robo|bot|humana)|voce e real)/.test(n)){
+      Luna.say('Sou a Luna, a assistente virtual do VISIT AI 🙂 Fico aqui pra te ajudar a encontrar clientes, imóveis, agenda e pendências na hora — é só perguntar do seu jeito.');return;}
+    if(/(o que (voce|vc) (faz|sabe fazer)|me ajuda|preciso de ajuda|ajuda)/.test(n)&&!/pend[eê]ncia/.test(n)){
+      Luna.say('Posso te ajudar com bastante coisa: buscar clientes e imóveis, ver a agenda, mostrar pendências atrasadas, clientes parados ou quentes, calcular simulações e abrir cadastros. É só pedir naturalmente, tipo "quem são meus clientes quentes?" ou "tem visita amanhã?".');return;}
+    if(/obrigad|valeu|vlw|show|top demais|muito bom|excelente/.test(n)&&!/criar|abrir|mostrar/.test(n)){
+      Luna.say(pick(['Disponha! Estou por aqui sempre que precisar. 🙂','Fico feliz em ajudar! Qualquer coisa é só chamar.','Sempre às ordens 🙌 Precisando, é só falar comigo.']));return;}
+    if(/tchau|at[eé] mais|falou|flw/.test(n)){Luna.say(pick(['Até mais! Qualquer coisa estou por aqui.','Falou! Volto assim que precisar de mim de novo. 👋']));return;}
+    if(/(nao entendi|voce nao entendeu|isso nao funciona|nao (deu certo|funcionou)|que droga|complicado)/.test(n)){
+      Luna.say('Desculpa, vamos tentar de outro jeito. Pode me dizer com outras palavras o que você precisa? Por exemplo: "clientes parados" ou "visitas de hoje".',
+        null,['clientes quentes','resumo do dia','pendências atrasadas']);return;}
+    // ---------- tema ----------
+    if(/modo escuro|tema escuro/.test(n)){db.data.settings.theme='dark';db.save();applyTheme();
+      document.getElementById('theme-btn').innerHTML=icon('sun');Luna.say(pick(['Pronto, ativei o modo escuro.','Feito! Tema escuro ligado.']));return;}
+    if(/modo claro|tema claro/.test(n)){db.data.settings.theme='light';db.save();applyTheme();
+      document.getElementById('theme-btn').innerHTML=icon('moon');Luna.say(pick(['Pronto, ativei o modo claro.','Feito! Tema claro ligado.']));return;}
+    // ---------- navegação ----------
+    const navMap={dashboard:'/dashboard',inicio:'/dashboard',agenda:'/agenda',calend:'/agenda',cliente:'/clients',
+      empreend:'/developments',imov:'/developments',simulad:'/simulator',financ:'/simulator',comparad:'/comparator',
+      document:'/documents',config:'/settings',ajust:'/settings',busca:'/search'};
+    if(/^(abrir?|abre|ir para|leva( |-)?me|mostrar tela|va para|v[aá] para|quero ver)/.test(n)){
+      for(const k in navMap){if(n.includes(k)){Luna.say(pick(['Abrindo '+k+'…','Já vou te levar pra '+k+'…']));Luna.close();go(navMap[k]);return;}}}
+    // ---------- criar/agendar (com sinônimos) ----------
+    if(/(criar|nova?|cadastr).*(cliente)/.test(n)){Luna.say(pick(['Vamos cadastrar um novo cliente.','Show, bora cadastrar um cliente novo.']));Luna.close();editClient();return;}
+    if(/(criar|nova?|agend|marcar).*(visita)/.test(n)){Luna.say(pick(['Abrindo o agendamento de visita.','Bora marcar essa visita.']));Luna.close();editVisit();return;}
+    if(/(criar|nov[oa]).*(lembrete)/.test(n)){Luna.say(pick(['Vamos criar um lembrete.','Certo, criando o lembrete.']));Luna.close();editReminder();return;}
+    if(/(criar|nov[oa]).*(compromisso)/.test(n)){Luna.say('Novo compromisso na agenda.');Luna.close();editAppt();return;}
+    // ---------- follow-up com pronome ("ele"/"ela"/"esse cliente") usando contexto ----------
+    if(/\b(ele|ela|esse cliente|essa pessoa|esse cara)\b/.test(n)&&Luna.ctx.lastClientId){
+      const c=db.get('clients',Luna.ctx.lastClientId);
+      if(c){
+        if(/whats|mensagem|chama|liga|contat/.test(n)){
+          Luna.say(`Aqui está o contato de <b>${esc(c.name)}</b>:`,[{title:c.name,sub:c.phone||'sem telefone',ic:'phone',go:`/clients/${c.id}`}]);return;}
+        Luna.say(`Abrindo o perfil de <b>${esc(c.name)}</b> pra você.`);Luna.close();go(`/clients/${c.id}`);return;
+      }
+    }
+    // ---------- resumo do dia ----------
+    if(/resumo (do dia|de hoje)|como (est[aá]|anda) (o dia|meu dia)|novidades de hoje/.test(n)){
+      const v=Q.todayVisits(),over=Q.overdue(),hot=Q.hotClients();
+      Luna.say(`${pick(['Resumo de hoje','Seu dia hoje','Fechamento do dia'])}: <b>${v.length}</b> visita(s), <b>${over.length}</b> pendência(s) atrasada(s) e <b>${hot.length}</b> cliente(s) quente(s).`,
+        v.slice(0,3).map(x=>({title:Q.clientName(x.clientId)+' · '+Q.devName(x.developmentId),sub:fmtDateTime(x.when),ic:'calendar',go:`/clients/${x.clientId}`})));
+      return;}
+    // ---------- pendências / lembretes atrasados ----------
+    if(/(lembretes?|pend[eê]ncias?|tarefas?).*(atrasad)/.test(n)||/atrasad.*(lembrete|pend[eê]ncia|tarefa)/.test(n)){
+      const o=Q.overdue();
+      Luna.say(o.length?`Você tem <b>${o.length}</b> pendência(s) atrasada(s):`:pick(['Nenhuma pendência atrasada. Tudo em dia! 🎉','Você está em dia, sem pendências atrasadas! 🎉']),
+        o.slice(0,6).map(r=>({title:r.title,sub:fmtDateTime(r.when),ic:'bell',go:r.clientId?`/clients/${r.clientId}`:'/agenda'})));return;}
+    // ---------- clientes parados / sem contato há N dias ----------
+    if(/(clientes?).*(parad|sem contato|sem atualiza|esqueci|esquecid)/.test(n)||/(sem contato|parad).*(cliente)/.test(n)){
+      const dm=n.match(/(\d+)\s*dia/); const days=dm?parseInt(dm[1]):7;
+      const st=Q.staleClients(days);
+      Luna.say(st.length?`<b>${st.length}</b> cliente(s) sem atualização há ${days}+ dia(s):`:`Nenhum cliente parado há ${days}+ dias. Boa!`,
+        st.slice(0,6).map(x=>({title:x.c.name,sub:`${x.d} dia(s) sem contato · ${x.c.stage}`,ic:'users',go:`/clients/${x.c.id}`})));return;}
+    // ---------- clientes por temperatura ----------
+    if(/clientes?.*\bmorn[oa]s?\b/.test(n)||/\bmorn[oa]s?\b.*clientes?/.test(n)){
+      const cs=Q.byTemp('morno');Luna.say(`<b>${cs.length}</b> cliente(s) morno(s):`,
+        cs.slice(0,6).map(c=>({title:c.name,sub:c.city+' · '+c.stage,ic:'users',go:`/clients/${c.id}`})));return;}
+    if(/clientes?.*\bfrio?s?\b/.test(n)||/\bfrio?s?\b.*clientes?/.test(n)){
+      const cs=Q.byTemp('frio');Luna.say(`<b>${cs.length}</b> cliente(s) frio(s):`,
+        cs.slice(0,6).map(c=>({title:c.name,sub:c.city+' · '+c.stage,ic:'users',go:`/clients/${c.id}`})));return;}
+    // ---------- clientes por etapa da jornada ----------
+    if(/clientes?.*(em|na|no)\s+\w+/.test(n)){
+      const byStage=Q.clientsByStage(n.replace(/.*(em|na|no)\s+/,''));
+      if(byStage){Luna.say(`<b>${byStage.list.length}</b> cliente(s) na etapa <b>${byStage.stage}</b>:`,
+        byStage.list.slice(0,6).map(c=>({title:c.name,sub:c.city+' · '+c.temp,ic:'route',go:`/clients/${c.id}`})));return;}}
+    // ---------- empreendimentos por status ----------
+    if(/(empreend|imov).*(pront|obras|lan[cç]am)/.test(n)||/(pront|obras|lan[cç]am).*(empreend|imov)/.test(n)){
+      const byStatus=Q.devsByStatus(n.match(/pront|obras|lan[cç]am\w*/)[0]);
+      if(byStatus){Luna.say(`<b>${byStatus.list.length}</b> empreendimento(s) com status <b>${byStatus.status}</b>:`,
+        byStatus.list.slice(0,6).map(d=>({title:d.name,sub:d.city+' · '+brl(d.price),ic:'building',go:`/developments/${d.id}`})));return;}}
+    // ---------- maior orçamento / ticket médio ----------
+    if(/maior or[cç]amento|cliente mais rico|melhor cliente/.test(n)){
+      const c=Q.topBudgetClient();
+      if(c){Luna.say(`O cliente com maior orçamento é <b>${esc(c.name)}</b>, até ${brl(c.budgetMax)}.`,
+        [{title:c.name,sub:c.city+' · '+c.stage,ic:'users',go:`/clients/${c.id}`}]);return;}}
+    if(/ticket m[eé]dio|or[cç]amento m[eé]dio/.test(n)){
+      Luna.say(`O orçamento médio dos seus clientes é de <b>${brl(Q.avgBudget())}</b>.`);return;}
+    // ---------- contagens ----------
+    if(/quantos? clientes/.test(n)){Luna.say(`Você tem <b>${db.all('clients').length}</b> clientes, sendo <b>${Q.hotClients().length}</b> quentes.`);return;}
+    if(/quantos? (imov|empreend)/.test(n)){Luna.say(`Há <b>${db.all('developments').length}</b> empreendimentos no catálogo.`);return;}
+    // ---------- visitas: hoje / amanhã / semana ----------
+    if(/(visita).*amanha|amanha.*(visita)/.test(n)){const v=Q.tomorrowVisits();
+      Luna.say(v.length?`Você tem <b>${v.length}</b> visita(s) amanhã:`:'Nenhuma visita agendada para amanhã.',
+        v.map(x=>({title:Q.clientName(x.clientId)+' · '+Q.devName(x.developmentId),sub:fmtDateTime(x.when),ic:'calendar',go:`/clients/${x.clientId}`})));return;}
+    if(/(visita).*(esta semana|essa semana|semana)|semana.*(visita)/.test(n)){const v=Q.weekVisits();
+      Luna.say(v.length?`Você tem <b>${v.length}</b> visita(s) esta semana:`:'Nenhuma visita agendada para esta semana.',
+        v.map(x=>({title:Q.clientName(x.clientId)+' · '+Q.devName(x.developmentId),sub:fmtDateTime(x.when),ic:'calendar',go:`/clients/${x.clientId}`})));return;}
+    if(/(visita).*hoje|hoje.*(visita)/.test(n)){const v=Q.todayVisits();
+      Luna.say(v.length?`Você tem <b>${v.length}</b> visita(s) hoje:`:'Nenhuma visita agendada para hoje.',
+        v.map(x=>({title:Q.clientName(x.clientId)+' · '+Q.devName(x.developmentId),sub:fmtDateTime(x.when),ic:'calendar',go:`/clients/${x.clientId}`})));return;}
+    if(/pr[oó]xima a[cç][aã]o|o que fazer|o que eu fa[cç]o (agora|hoje)/.test(n)){const a=Q.nextBestAction();
+      Luna.say('Sua próxima melhor ação:',[{title:a.title,sub:a.sub,ic:'target',go:a.clientId?`/clients/${a.clientId}`:null}]);return;}
+    // ---------- busca inteligente (nomes, cidades, preço, características) ----------
+    const res=smartSearch(t);
+    const facts=[];
+    res.clients.slice(0,5).forEach(c=>facts.push({title:c.name,sub:c.city+' · '+c.stage+' · '+c.temp,ic:'users',go:`/clients/${c.id}`}));
+    res.devs.slice(0,5).forEach(d=>facts.push({title:d.name,sub:d.city+' · '+brl(d.price),ic:'building',go:`/developments/${d.id}`}));
+    res.visits.slice(0,5).forEach(v=>facts.push({title:Q.clientName(v.clientId)+' · '+Q.devName(v.developmentId),sub:fmtDateTime(v.when),ic:'calendar',go:`/clients/${v.clientId}`}));
+    if(facts.length){Luna.say((res.interp||pick(['Encontrei isto:','Achei o seguinte:','Veja o que encontrei:'])),facts,['abrir busca completa']); return;}
+    if(/abrir busca completa/.test(n)){Luna.close();doSearch(t);return;}
+    // ---------- fallback — nunca inventa, mas tenta guiar como uma pessoa faria ----------
+    Luna.say(pick([
+      'Não encontrei nada com esses termos nos seus dados. Posso <b>buscar</b> clientes/imóveis, <b>abrir telas</b>, <b>criar</b> cadastros ou contar sobre <b>clientes parados</b>, <b>pendências atrasadas</b> e o <b>resumo do dia</b>. O que prefere?',
+      'Hmm, não achei isso no sistema. Quer que eu busque por cliente, imóvel, agenda ou pendências?'
+    ]),null,['clientes quentes','resumo do dia','clientes parados','pendências atrasadas']);
+  }
+};
+document.getElementById('luna-input').addEventListener('keydown',e=>{if(e.key==='Enter')Luna.submit();if(e.key==='Escape')Luna.close();});
+document.getElementById('luna-close').onclick=Luna.close;
+document.getElementById('luna-fab').onclick=()=>Luna.open('');
+document.getElementById('luna-top-btn').onclick=()=>Luna.open('');
+document.getElementById('luna').addEventListener('click',e=>{if(e.target.id==='luna')Luna.close();});
+window.Luna=Luna;
+
+/* =================================================================== */
+/* ---------- Componentes de apoio ---------- */
+function initials(n){return (n||'?').split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();}
+function cap(s){return s?String(s)[0].toUpperCase()+String(s).slice(1):'';}
+function greeting(){const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';}
+function tempBadge(t){t=t||'frio';return `<span class="temp ${t}"><span class="dot"></span>${cap(t)}</span>`;}
+function waLink(phone,text){let d=String(phone||'').replace(/\D/g,'');if(d&&d.length<=11&&!d.startsWith('55'))d='55'+d;
+  return 'https://wa.me/'+d+(text?'?text='+encodeURIComponent(text):'');}
+function infoRow(l,v,ic){return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-2)">
+  ${ic?`<span class="muted" style="width:18px">${icon(ic)}</span>`:''}
+  <span class="muted small" style="flex:0 0 120px">${l}</span><b style="flex:1">${esc(v||'—')}</b></div>`;}
+function emptyMini(t){return `<div class="empty" style="padding:24px"><b>${esc(t)}</b></div>`;}
+function emptyState(ic,title,sub){return `<div class="empty">${icon(ic)}<b>${esc(title)}</b><div>${esc(sub)}</div></div>`;}
+function toLocalInput(d){const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16);}
+
+/* ---------- Router ---------- */
+const NAV=[
+  {g:'Principal'},
+  {p:'/dashboard',ic:'dashboard',t:'Dashboard'},
+  {p:'/clients',ic:'users',t:'Clientes'},
+  {p:'/pipeline',ic:'route',t:'Funil'},
+  {p:'/developments',ic:'building',t:'Empreendimentos'},
+  {p:'/agenda',ic:'calendar',t:'Agenda'},
+  {g:'Ferramentas'},
+  {p:'/simulator',ic:'calc',t:'Simulador'},
+  {p:'/comparator',ic:'compare',t:'Comparador'},
+  {p:'/documents',ic:'docs',t:'Documentos'},
+  {p:'/search',ic:'search',t:'Busca'},
+  {g:'Sistema'},
+  {p:'/settings',ic:'settings',t:'Configurações'}
+];
+const BOTNAV=[
+  {p:'/dashboard',ic:'dashboard',t:'Início'},
+  {p:'/clients',ic:'users',t:'Clientes'},
+  {p:'/pipeline',ic:'route',t:'Funil'},
+  {p:'/agenda',ic:'calendar',t:'Agenda'},
+  {luna:true,ic:'building3d',t:'Luna'}
+];
+const state={};
+const router={
+  params:{},
+  parse(){const h=location.hash.slice(1)||'/dashboard';const [path,qs]=h.split('?');
+    this.path=path;this.query=Object.fromEntries(new URLSearchParams(qs||''));return path;},
+  render(){
+    const path=this.parse();
+    let m;
+    if(path==='/'||path==='/dashboard')V.dashboard();
+    else if(path==='/clients')V.clients();
+    else if((m=path.match(/^\/clients\/(.+)$/))){this.params.id=m[1];V.clientDetail(m[1]);}
+    else if(path==='/pipeline')V.pipeline();
+    else if(path==='/developments')V.developments();
+    else if((m=path.match(/^\/developments\/(.+)$/))){this.params.id=m[1];V.developmentDetail(m[1]);}
+    else if(path==='/agenda')V.agenda();
+    else if(path==='/simulator')V.simulator();
+    else if(path==='/comparator')V.comparator();
+    else if(path==='/documents')V.documents();
+    else if(path==='/search')V.search(this.query.q||'');
+    else if(path==='/settings')V.settings();
+    else V.dashboard();
+    // marca nav ativa
+    const base='/'+(path.split('/')[1]||'dashboard');
+    document.querySelectorAll('.nav-item').forEach(a=>{
+      a.classList.toggle('active',a.dataset.path===base||(base==='/'&&a.dataset.path==='/dashboard'));});
+    document.querySelectorAll('#botnav button[data-path]').forEach(b=>{
+      b.classList.toggle('active',b.dataset.path===base);});
+    document.body.classList.remove('nav-open');
+    view().scrollTop=0;
+  }
+};
+window.addEventListener('hashchange',()=>router.render());
+
+/* ---------- Chrome (sidebar, topbar) ---------- */
+function renderChrome(){
+  document.getElementById('ic-brand').innerHTML=icon('brand');
+  document.getElementById('nav').innerHTML=NAV.map(n=>n.g?`<div class="nav-label">${n.g}</div>`
+    :`<button class="nav-item" data-path="${n.p}" onclick="go('${n.p}')">${icon(n.ic)}<span class="txt">${n.t}</span></button>`).join('');
+  document.getElementById('botnav').innerHTML=BOTNAV.map(n=>n.luna
+    ?`<button class="luna" onclick="Luna.open('')">${icon(n.ic)}<span>${n.t}</span></button>`
+    :`<button data-path="${n.p}" onclick="go('${n.p}')">${icon(n.ic)}<span>${n.t}</span></button>`).join('');
+  document.getElementById('me-name').textContent=db.data.profile.name||'Meu perfil';
+  document.getElementById('me-role').textContent=db.data.profile.role||'Definir equipe';
+  document.getElementById('me-av').textContent=db.data.profile.name?initials(db.data.profile.name):'?';
+  document.querySelectorAll('[data-ic]').forEach(b=>b.innerHTML=icon(b.dataset.ic));
+  const orb=document.getElementById('luna-orb-ic'); if(orb)orb.innerHTML=icon('building3d');
+  document.getElementById('theme-btn').innerHTML=icon(db.data.settings.theme==='dark'?'sun':'moon');
+}
+function applyTheme(){const t=db.data.settings.theme||'light';document.documentElement.setAttribute('data-theme',t);
+  const mt=document.getElementById('meta-theme');if(mt)mt.setAttribute('content',t==='dark'?'#0c0c11':'#5b5bd6');}
+
+/* ---------- Boas-vindas ---------- */
+const WELCOME_PHRASES=[
+  'Cada cliente que você atende hoje é um passo a mais rumo ao seu próximo grande fechamento.',
+  'Estou aqui para organizar sua rotina e te ajudar a vender mais, com menos esforço.',
+  'Um novo dia, novas oportunidades. Vamos juntos rumo ao sucesso.',
+  'Seus clientes, sua agenda e seus resultados — tudo em um só lugar, ao seu lado.',
+  'Que hoje seja um dia de boas conversas e ótimos negócios fechados.'
+];
+function showWelcome(){
+  const hora=greeting();
+  const name=(db.data.profile.name||'').trim().split(' ')[0];
+  document.getElementById('welcome-ic').innerHTML=icon('buildingScene');
+  const setupBox=document.getElementById('welcome-setup');
+  const needsName=!db.data.profile.name;
+  setupBox.dataset.active=needsName?'1':'0';
+  if(needsName){
+    document.getElementById('welcome-title').textContent=`${hora}, seja bem-vindo!`;
+    document.getElementById('welcome-msg').textContent='Antes de começar, conte como podemos te chamar.';
+    setupBox.style.display='block';
+    document.getElementById('welcome-ok').textContent='Entrar no sistema';
+  } else {
+    document.getElementById('welcome-title').textContent=`${hora}, ${name}!`;
+    const frase=WELCOME_PHRASES[Math.floor(Math.random()*WELCOME_PHRASES.length)];
+    document.getElementById('welcome-msg').textContent=`Seja bem-vindo de volta. ${frase}`;
+    setupBox.style.display='none';
+    document.getElementById('welcome-ok').textContent='Vamos começar';
+  }
+  document.getElementById('welcome').classList.add('on');
+  document.body.style.overflow='hidden';
+  if(needsName) setTimeout(()=>document.getElementById('welcome-name').focus(),350);
+}
+function closeWelcome(){
+  const setupBox=document.getElementById('welcome-setup');
+  const input=document.getElementById('welcome-name');
+  if(setupBox.dataset.active==='1'){
+    const n=input.value.trim();
+    if(!n){ input.focus(); UI.toast('Conte seu nome para continuar','warn'); return; }
+    db.data.profile.name=n;
+    renderChrome();
+    UI.toast('Prazer, '+n.split(' ')[0]+'!','ok');
+  }
+  document.getElementById('welcome').classList.remove('on');
+  document.body.style.overflow='';
+  db.data.settings.lastWelcome=iso(today());db.save();
+}
+document.getElementById('welcome-ok').onclick=closeWelcome;
+document.getElementById('welcome-name').addEventListener('keydown',e=>{if(e.key==='Enter')closeWelcome();});
+document.getElementById('welcome').addEventListener('click',e=>{if(e.target.id==='welcome')closeWelcome();});
+
+/* ---------- Eventos de chrome ---------- */
+document.getElementById('toggle-sb').onclick=()=>{document.body.classList.toggle('collapsed');
+  db.data.settings.sidebarCollapsed=document.body.classList.contains('collapsed');db.save();};
+document.getElementById('hamburger').onclick=()=>document.body.classList.toggle('nav-open');
+document.getElementById('theme-btn').onclick=()=>setTheme(db.data.settings.theme==='dark'?'light':'dark');
+document.getElementById('open-search').onclick=()=>go('/search');
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&!/input|textarea|select/i.test(e.target.tagName)){e.preventDefault();go('/search');}
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();Luna.open('');}
+});
+// scrim mobile
+const navScrim=document.createElement('div');navScrim.id='nav-scrim';navScrim.onclick=()=>document.body.classList.remove('nav-open');
+document.body.appendChild(navScrim);
+
+/* ---------- Manifesto (Adicionar à tela inicial no Android) ---------- */
+function installManifest(){
+  try{
+    const m={name:'VISIT AI',short_name:'VISIT AI',description:'Assistente do corretor — sistema local',
+      display:'standalone',orientation:'portrait',background_color:'#0c0c11',theme_color:'#5b5bd6',start_url:'.',scope:'.'};
+    const link=document.createElement('link');link.rel='manifest';
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
+    document.head.appendChild(link);
+  }catch(e){}
+}
+
+/* ---------- Boot ---------- */
+function boot(){
+  db=new Database();
+  installManifest();
+  if(!db.store.ok) setTimeout(()=>UI.toast('Modo temporário: dados não persistem neste ambiente. Baixe o arquivo e abra no navegador ou celular.','warn'),600);
+  applyTheme();
+  if(db.data.settings.sidebarCollapsed)document.body.classList.add('collapsed');
+  renderChrome();
+  router.render();
+  initAlarms();
+  // boas-vindas: uma vez por dia
+  const lw=db.data.settings.lastWelcome;
+  if(!lw || daysBetween(lw,today())>=1) setTimeout(showWelcome,250);
+  // proteção de dados: lembrete gentil de backup
+  if(db.store.ok){
+    const lb=db.data.settings.lastBackup;
+    const stale = !lb || daysBetween(lb,today())>=7;
+    const hasData = db.all('clients').length>0;
+    if(stale && hasData) setTimeout(()=>UI.toast(lb?'Faz mais de 7 dias desde o último backup. Exporte em Configurações.':'Dica: exporte um backup em Configurações para não perder seus dados.','info'),1800);
+  }
+}
+boot();
+</script>
+</body>
+</html>
